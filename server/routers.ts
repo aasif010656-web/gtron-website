@@ -12,6 +12,7 @@ const productUpdateInput = z.object({
   modelNumber: z.string().trim().min(1).max(80).regex(/^[A-Za-z0-9-]+$/, "Use letters, numbers, and hyphens only.").optional(),
   title: z.string().trim().min(1).max(220).optional(),
   description: z.string().trim().min(1).max(12_000).optional(),
+  specifications: z.array(z.string().trim().min(1).max(400)).max(24).optional(),
   price: z.string().trim().max(40).nullable().optional(),
   isVisible: z.boolean().optional(),
   displayOrder: z.number().int().min(0).optional(),
@@ -45,9 +46,10 @@ export const appRouter = router({
     products: router({
       list: adminProcedure.query(() => db.listAdminProducts()),
       update: adminProcedure.input(productUpdateInput).mutation(async ({ input }) => {
-        const { productId, price, ...updates } = input;
+        const { productId, price, specifications, ...updates } = input;
         await db.updateAdminProduct(productId, {
           ...updates,
+          ...(specifications !== undefined ? { specifications: JSON.stringify(specifications) } : {}),
           ...(price !== undefined ? { price: price?.trim() || null } : {}),
         });
         return { success: true } as const;

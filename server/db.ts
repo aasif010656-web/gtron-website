@@ -124,6 +124,7 @@ export async function listPublicProducts(categorySlug?: string) {
       modelNumber: products.modelNumber,
       title: products.title,
       description: products.description,
+      specifications: products.specifications,
       price: products.price,
       imageUrl: products.imageUrl,
       categoryId: categories.id,
@@ -147,6 +148,7 @@ export async function getPublicProductByModel(modelNumber: string) {
       modelNumber: products.modelNumber,
       title: products.title,
       description: products.description,
+      specifications: products.specifications,
       price: products.price,
       imageUrl: products.imageUrl,
       categoryId: categories.id,
@@ -199,6 +201,7 @@ export async function listAdminProducts() {
       modelNumber: products.modelNumber,
       title: products.title,
       description: products.description,
+      specifications: products.specifications,
       price: products.price,
       imageUrl: products.imageUrl,
       imageKey: products.imageKey,
@@ -218,6 +221,7 @@ export async function updateAdminProduct(
     modelNumber: string;
     title: string;
     description: string;
+    specifications: string | null;
     price: string | null;
     isVisible: boolean;
     displayOrder: number;

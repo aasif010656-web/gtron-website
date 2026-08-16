@@ -48,6 +48,8 @@ export const products = mysqlTable("products", {
   modelNumber: varchar("modelNumber", { length: 80 }).notNull().unique(),
   title: varchar("title", { length: 220 }).notNull(),
   description: text("description").notNull(),
+  /** JSON array of verified technical features, maintained from the admin panel. */
+  specifications: text("specifications"),
   price: varchar("price", { length: 40 }),
   imageUrl: text("imageUrl"),
   imageKey: varchar("imageKey", { length: 500 }),

@@ -16,6 +16,7 @@ type AdminProduct = {
   modelNumber: string;
   title: string;
   description: string;
+  specifications: string | null;
   price: string | null;
   imageUrl: string | null;
   imageKey: string | null;
@@ -28,6 +29,7 @@ type ProductForm = {
   modelNumber: string;
   title: string;
   description: string;
+  specifications: string;
   price: string;
   isVisible: boolean;
   displayOrder: string;
@@ -45,6 +47,7 @@ const getFormValues = (product: AdminProduct): ProductForm => ({
   modelNumber: product.modelNumber,
   title: product.title,
   description: product.description,
+  specifications: (() => { try { const parsed = JSON.parse(product.specifications ?? "[]"); return Array.isArray(parsed) ? parsed.join("\n") : ""; } catch { return ""; } })(),
   price: product.price ?? "",
   isVisible: product.isVisible,
   displayOrder: String(product.displayOrder),
@@ -122,6 +125,7 @@ function ProductEditor({
         modelNumber: form.modelNumber.trim(),
         title: form.title,
         description: form.description,
+        specifications: form.specifications.split("\n").map(value => value.replace(/^[•\-]\s*/, "").trim()).filter(Boolean),
         price: form.price.trim() || null,
         isVisible: form.isVisible,
         displayOrder: Number(form.displayOrder) || 0,
@@ -182,6 +186,7 @@ function ProductEditor({
             </div>
           </div>
           <label className="description-field">DESCRIPTION<Textarea value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} rows={5} /></label>
+          <label className="description-field">KEY SPECIFICATIONS <small>One feature per line. These are shown in product details and used by search.</small><Textarea value={form.specifications} onChange={event => setForm({ ...form, specifications: event.target.value })} rows={7} placeholder={"1000W copper motor\n1.5L liquidising jar\nThree-speed rotary control"} /></label>
           {notice ? <p className="editor-notice">{notice}</p> : null}
           <DialogFooter><Button variant="outline" onClick={close}>Cancel</Button><Button onClick={() => void save()} disabled={updateProduct.isPending}>{updateProduct.isPending ? <Loader2 className="animate-spin" /> : <Save />}{updateProduct.isPending ? "Saving" : "Save product"}</Button></DialogFooter>
         </> : null}

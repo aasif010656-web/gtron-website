@@ -17,3 +17,6 @@
 - [x] Display the imported product descriptions clearly in the public catalogue and product detail view.
 - [x] Add the supplied India, Sri Lanka, Nepal, Bangladesh, Oman, Qatar, and Japan service contact locations to the website.
 - [x] Improve product discovery with searchable catalogue controls, richer product details, and direct service-contact actions.
+- [x] Extract and store structured product specifications from the available catalogue descriptions.
+- [x] Display structured specifications in each public GTRON product detail view.
+- [x] Extend catalogue search to interpret natural-language queries across model numbers, descriptions, specifications, and categories.

@@ -17,7 +17,7 @@ import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { trpc } from "@/lib/trpc";
-import { matchesCatalogueSearch } from "@/lib/cataloguePresentation";
+import { matchesCatalogueSearch, parseSpecifications } from "@/lib/cataloguePresentation";
 
 const assets = {
   hero: "/manus-storage/gtron-hero-preview_5f250b03.jpg",
@@ -30,6 +30,7 @@ type CatalogueProduct = {
   modelNumber: string;
   title: string;
   description: string;
+  specifications: string | null;
   price: string | null;
   imageUrl: string | null;
   categoryName: string;
@@ -56,6 +57,8 @@ function scrollToSection(sectionId: string) {
 }
 
 function ProductCard({ product, onSelect }: { product: CatalogueProduct; onSelect: (product: CatalogueProduct) => void }) {
+  const previewSpecifications = parseSpecifications(product.specifications).slice(0, 2);
+
   return (
     <article className="market-product-card">
       <button className="market-product-image" type="button" onClick={() => onSelect(product)} aria-label={`Open details for ${product.modelNumber}`}>
@@ -71,6 +74,7 @@ function ProductCard({ product, onSelect }: { product: CatalogueProduct; onSelec
         <p className="market-model">{product.modelNumber}</p>
         <h3>{product.title}</h3>
         <p className="market-description">{product.description}</p>
+        {previewSpecifications.length ? <p className="m-0 mb-3 border-l-2 border-[#e23a3f] pl-2 text-[10px] font-semibold leading-relaxed text-[#57534e]">{previewSpecifications.join(" · ")}</p> : null}
         <div className="market-product-footer">
           <strong>{product.price || "GET PRICE"}</strong>
           <button className="market-heart" type="button" onClick={() => onSelect(product)} aria-label={`Quick view ${product.modelNumber}`}><ChevronRight size={18} /></button>
@@ -112,7 +116,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const productInput = useMemo(() => (selectedCategory ? { categorySlug: selectedCategory } : undefined), [selectedCategory]);
+  const productInput = useMemo(() => (selectedCategory ? { categorySlug: selectedCategory } : {}), [selectedCategory]);
   const { data: categories = [] } = trpc.catalogue.categories.useQuery();
   const { data: products = [], isLoading, isError } = trpc.catalogue.products.useQuery(productInput);
   const visibleProducts = useMemo(() => products.filter(product => matchesCatalogueSearch(product, searchTerm)), [products, searchTerm]);
@@ -132,7 +136,7 @@ export default function Home() {
           <a className="market-brand" href="#home" aria-label="GTRON marketplace home"><img src={assets.logo} alt="GTRON" /><span>MARKET</span></a>
           <div className="market-header-search">
             <Search size={18} />
-            <input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search products or model numbers" aria-label="Search the GTRON catalogue" />
+            <input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Try “1000W mixer” or “steel jar grinder”" aria-label="Search the GTRON catalogue" />
             {searchTerm ? <button type="button" onClick={() => setSearchTerm("")} aria-label="Clear search"><X size={16} /></button> : null}
           </div>
           <nav className="market-desktop-nav" aria-label="Primary navigation">
@@ -186,9 +190,10 @@ export default function Home() {
             <div className="market-result-summary"><span>{visibleProducts.length}</span> PRODUCT{visibleProducts.length === 1 ? "" : "S"}</div>
           </div>
           <div className="market-mobile-tools">
-            <label><Search size={18} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search this catalogue" /></label>
+            <label><Search size={18} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Try “10kg washing machine”" /></label>
             <button type="button" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={18} /> FILTER</button>
           </div>
+          <p className="mb-4 text-[11px] leading-relaxed text-[#79756f]">Search by model, category, power, capacity, material, feature, or product description.</p>
           {isLoading ? <div className="market-status"><PackageSearch size={22} /> Loading the GTRON catalogue…</div> : null}
           {isError ? <div className="market-status">The catalogue could not be loaded. Please try again.</div> : null}
           {!isLoading && !isError && visibleProducts.length ? <div className="market-products-grid">{visibleProducts.map(product => <ProductCard key={product.id} product={product} onSelect={setActiveProduct} />)}</div> : null}
@@ -223,14 +228,14 @@ export default function Home() {
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <SheetContent side="bottom" className="market-filter-sheet">
           <SheetHeader><SheetTitle>Filter the catalogue</SheetTitle><SheetDescription>Choose a product category or clear filters to show every available model.</SheetDescription></SheetHeader>
-          <div className="market-sheet-search"><Search size={18} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search product or model number" /></div>
+          <div className="market-sheet-search"><Search size={18} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search model, feature, power or capacity" /></div>
           <CategoryOptions categories={categories} selectedCategory={selectedCategory} onSelect={selectCategory} />
         </SheetContent>
       </Sheet>
 
       <Dialog open={Boolean(activeProduct)} onOpenChange={open => { if (!open) setActiveProduct(null); }}>
         <DialogContent className="market-product-dialog" aria-describedby="market-product-detail-description">
-          {activeProduct ? <><DialogHeader><p className="market-detail-category">{activeProduct.categoryName}</p><DialogTitle>{activeProduct.title}</DialogTitle><DialogDescription id="market-product-detail-description">Model {activeProduct.modelNumber}</DialogDescription></DialogHeader><div className="market-detail-layout"><div className="market-detail-image">{activeProduct.imageUrl ? <img src={activeProduct.imageUrl} alt={`${activeProduct.title} — ${activeProduct.modelNumber}`} /> : <span className="market-image-placeholder"><strong>G TRON</strong>{activeProduct.modelNumber}</span>}</div><div className="market-detail-copy"><p>{activeProduct.description}</p><div><span>PRICE</span><strong>{activeProduct.price || "Price on request"}</strong></div><button type="button" onClick={() => { setActiveProduct(null); scrollToSection("support"); }}>FIND REGIONAL SUPPORT <ArrowRight size={17} /></button></div></div></> : null}
+          {activeProduct ? <><DialogHeader><p className="market-detail-category">{activeProduct.categoryName}</p><DialogTitle>{activeProduct.title}</DialogTitle><DialogDescription id="market-product-detail-description">Model {activeProduct.modelNumber}</DialogDescription></DialogHeader><div className="market-detail-layout"><div className="market-detail-image">{activeProduct.imageUrl ? <img src={activeProduct.imageUrl} alt={`${activeProduct.title} — ${activeProduct.modelNumber}`} /> : <span className="market-image-placeholder"><strong>G TRON</strong>{activeProduct.modelNumber}</span>}</div><div className="market-detail-copy"><p>{activeProduct.description}</p>{parseSpecifications(activeProduct.specifications).length ? <section className="border-t border-[var(--market-line)] py-4"><h3 className="mb-3 text-[10px] font-extrabold tracking-[.12em] text-[#e23a3f]">KEY SPECIFICATIONS</h3><ul className="grid gap-2 pl-5 text-xs leading-relaxed text-[#4f4c47]">{parseSpecifications(activeProduct.specifications).map(specification => <li key={specification}>{specification}</li>)}</ul></section> : <p className="border-t border-[var(--market-line)] py-4 text-xs italic">Detailed specifications can be confirmed with the regional GTRON service desk.</p>}<div><span>PRICE</span><strong>{activeProduct.price || "Price on request"}</strong></div><button type="button" onClick={() => { setActiveProduct(null); scrollToSection("support"); }}>FIND REGIONAL SUPPORT <ArrowRight size={17} /></button></div></div></> : null}
         </DialogContent>
       </Dialog>
 

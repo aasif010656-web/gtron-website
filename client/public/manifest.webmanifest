@@ -1,0 +1,26 @@
+{
+  "name": "GTRON Catalogue",
+  "short_name": "GTRON",
+  "description": "GTRON Japanese-quality home appliances catalogue and service network.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131518",
+  "theme_color": "#131518",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/manus-storage/gtron-icon-192_ea086d4d.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/manus-storage/gtron-icon-512_5a6a54f5.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

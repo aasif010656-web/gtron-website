@@ -38,3 +38,7 @@
 ## Admin editor improvements
 - [x] Make the product editor dialog fully usable on mobile, with clear image, description, price, and specifications controls.
 - [x] Add an administrator product-creation flow with category, model, image, description, specifications, price, visibility, and display order.
+
+## Installable web app
+- [x] Prepare transparent GTRON home-screen icon assets from the supplied logo.
+- [x] Add a web-app manifest and iOS/Android metadata so the catalogue can be added to a phone home screen.

@@ -1,8 +1,23 @@
-/* GTRON Japanese Product Atelier: editorial catalogue with a live product database. */
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Mail, MapPin, Menu, Phone, Search, ShieldCheck, Sparkles, Wrench, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronRight,
+  Heart,
+  Home as HomeIcon,
+  MapPin,
+  Menu,
+  PackageSearch,
+  Phone,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Store,
+  X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
-import { trpc } from "@/lib/trpc";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { trpc } from "@/lib/trpc";
+import { matchesCatalogueSearch } from "@/lib/cataloguePresentation";
 
 const assets = {
   hero: "/manus-storage/gtron-hero-preview_5f250b03.jpg",
@@ -23,91 +38,70 @@ type CatalogueProduct = {
 type ServiceLocation = {
   region: string;
   label: string;
-  address: string[];
-  phones?: Array<{ label?: string; number: string }>;
-  email?: string;
+  phone?: string;
+  address: string;
 };
 
 const serviceLocations: ServiceLocation[] = [
-  {
-    region: "INDIA",
-    label: "Regional service contacts",
-    address: ["Support coverage across India"],
-    phones: [
-      { label: "Trissur", number: "+91 8606208889" }, { label: "Cochin", number: "+91 9388505577" },
-      { label: "Calicut", number: "+91 9995866789" }, { label: "Uttar Pradesh", number: "+91 7043052755" },
-      { label: "Bihar", number: "+91 8002048696" }, { label: "Delhi", number: "+91 9990118879" },
-      { label: "Mumbai", number: "+91 9833222006" }, { label: "Kolkata", number: "+91 9830014737" },
-      { label: "Tamil Nadu", number: "+91 9385151515" }, { label: "Andhra Pradesh", number: "+91 9467529615" },
-    ],
-  },
-  {
-    region: "SRI LANKA",
-    label: "The IT World",
-    address: ["135/1/1, Kirulapane Mawatha", "Colombo 05, Sri Lanka"],
-    phones: [{ number: "+94 76 777 4502" }],
-  },
-  {
-    region: "NEPAL",
-    label: "GTRON Service Centre",
-    address: ["Mills area, near Asha Cinema Hall", "District: Dhanusha, Janakpur, State-2"],
-    phones: [{ number: "+977 9804810208" }],
-    email: "gtronincscnepal@gmail.com",
-  },
-  {
-    region: "BANGLADESH",
-    label: "Mohammad Azad Rahman Center",
-    address: ["House #2, Lane #5, Road #1, Block A", "Halishahar H/E, Chittagong", "Paramount Park, Road No. 10, Sector 7", "Uttara, Dhaka-1230"],
-    phones: [{ number: "+88 01720234909" }, { number: "+88 01711106607" }],
-  },
-  {
-    region: "OMAN",
-    label: "Regional service contact",
-    address: ["Call for product service and support"],
-    phones: [{ number: "+968 24522234" }],
-  },
-  {
-    region: "QATAR",
-    label: "Regional service contact",
-    address: ["Call for product service and support"],
-    phones: [{ number: "+974 44113511" }],
-  },
-  {
-    region: "JAPAN",
-    label: "Manufacturing & support",
-    address: ["Kadoma, 門真", "Osaka, Kadoma-shi 571-0050", "Japan"],
-    phones: [{ number: "+81 22 970 4268" }],
-    email: "gtroninc1992@gmail.com",
-  },
+  { region: "India", label: "Regional support desk", phone: "+91 8606208889", address: "Trissur · Cochin · Calicut and more" },
+  { region: "Sri Lanka", label: "The IT World", phone: "+94 76 777 4502", address: "Kirulapane Mawatha, Colombo 05" },
+  { region: "Nepal", label: "GTRON Service Centre", phone: "+977 9804810208", address: "Dhanusha, Janakpur, State-2" },
+  { region: "Bangladesh", label: "Regional service network", phone: "+88 01720234909", address: "Chittagong · Uttara, Dhaka" },
+  { region: "Oman", label: "Regional support", phone: "+968 24522234", address: "Service assistance by phone" },
+  { region: "Qatar", label: "Regional support", phone: "+974 44113511", address: "Service assistance by phone" },
 ];
 
-function ProductCard({ product, index, onSelect }: { product: CatalogueProduct; index: number; onSelect: (product: CatalogueProduct) => void }) {
-  const cardCode = String(index + 1).padStart(2, "0");
+function scrollToSection(sectionId: string) {
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
+function ProductCard({ product, onSelect }: { product: CatalogueProduct; onSelect: (product: CatalogueProduct) => void }) {
   return (
-    <article className="product-card rise">
-      <div className="product-media">
-        <div className="corner-code">{cardCode}</div>
+    <article className="market-product-card">
+      <button className="market-product-image" type="button" onClick={() => onSelect(product)} aria-label={`Open details for ${product.modelNumber}`}>
+        <span className="market-product-tag">{product.categoryName}</span>
         {product.imageUrl ? (
-          <img src={product.imageUrl} alt={`${product.title} ${product.modelNumber}`} />
+          <img src={product.imageUrl} alt={`${product.title} — ${product.modelNumber}`} loading="lazy" />
         ) : (
-          <div className="image-placeholder" aria-label={`Image will be added for ${product.modelNumber}`}>
-            <span>GTRON</span>
-            <strong>{product.modelNumber}</strong>
-          </div>
+          <span className="market-image-placeholder"><strong>G TRON</strong>{product.modelNumber}</span>
         )}
-      </div>
-      <div className="product-info">
-        <p>{product.categoryName.toUpperCase()}</p>
-        <h3>{product.modelNumber}</h3>
-        <h4>{product.title}</h4>
-        <p className="product-description">{product.description}</p>
-        <div className="product-bottom">
-          <span>{product.price ?? "PRICE ON REQUEST"}</span>
-          <button type="button" onClick={() => onSelect(product)} aria-label={`View details for ${product.modelNumber}`}><ArrowUpRight /></button>
+        <span className="market-view-product">VIEW DETAILS <ArrowRight size={14} /></span>
+      </button>
+      <div className="market-product-copy">
+        <p className="market-model">{product.modelNumber}</p>
+        <h3>{product.title}</h3>
+        <p className="market-description">{product.description}</p>
+        <div className="market-product-footer">
+          <strong>{product.price || "GET PRICE"}</strong>
+          <button className="market-heart" type="button" onClick={() => onSelect(product)} aria-label={`Quick view ${product.modelNumber}`}><ChevronRight size={18} /></button>
         </div>
       </div>
     </article>
+  );
+}
+
+function CategoryOptions({
+  categories,
+  selectedCategory,
+  onSelect,
+}: {
+  categories: Array<{ id: number; name: string; slug: string; productCount: number }>;
+  selectedCategory?: string;
+  onSelect: (slug?: string) => void;
+}) {
+  const totalProducts = categories.reduce((total, category) => total + category.productCount, 0);
+
+  return (
+    <div className="market-category-options">
+      <button className={!selectedCategory ? "is-active" : ""} type="button" onClick={() => onSelect(undefined)}>
+        <span>All products</span><small>{totalProducts}</small>
+      </button>
+      {categories.map(category => (
+        <button className={selectedCategory === category.slug ? "is-active" : ""} type="button" key={category.id} onClick={() => onSelect(category.slug)}>
+          <span>{category.name}</span><small>{category.productCount}</small>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -115,94 +109,136 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeProduct, setActiveProduct] = useState<CatalogueProduct | null>(null);
-  const productInput = useMemo(
-    () => (selectedCategory ? { categorySlug: selectedCategory } : undefined),
-    [selectedCategory],
-  );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const productInput = useMemo(() => (selectedCategory ? { categorySlug: selectedCategory } : undefined), [selectedCategory]);
   const { data: categories = [] } = trpc.catalogue.categories.useQuery();
-  const { data: products = [], isLoading: productsLoading, isError: productsError } =
-    trpc.catalogue.products.useQuery(productInput);
-  const totalProducts = categories.reduce((total, category) => total + category.productCount, 0);
-  const visibleProducts = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    if (!query) return products;
-    return products.filter(product => [product.modelNumber, product.title, product.description, product.categoryName].some(value => value.toLowerCase().includes(query)));
-  }, [products, searchTerm]);
+  const { data: products = [], isLoading, isError } = trpc.catalogue.products.useQuery(productInput);
+  const visibleProducts = useMemo(() => products.filter(product => matchesCatalogueSearch(product, searchTerm)), [products, searchTerm]);
+  const activeCategoryName = categories.find(category => category.slug === selectedCategory)?.name ?? "All GTRON products";
+
+  const selectCategory = (slug?: string) => {
+    setSelectedCategory(slug);
+    setFiltersOpen(false);
+    setMenuOpen(false);
+  };
 
   return (
-    <main className="site-shell">
-      <section className="hero">
-        <div className="hero-image" style={{ backgroundImage: `url(${assets.hero})` }} />
-        <div className="hero-noise" />
-        <header className="nav rise">
-          <a href="#top" className="brand" aria-label="GTRON home"><img src={assets.logo} alt="GTRON" /></a>
-          <nav><a href="#catalog">CATALOGUE</a><a href="#heritage">OUR STORY</a><a href="#service">SERVICE</a></nav>
-          <button className="menu" aria-label="Open menu"><Menu size={22} /></button>
-        </header>
-        <div className="hero-content" id="top">
-          <div className="eyebrow rise delay-1"><i /> ESSENTIAL TECHNOLOGIES FOR YOUR HOME</div>
-          <h1 className="rise delay-2">EASY ON.<br /><em>GTRON.</em></h1>
-          <p className="rise delay-3">Japanese-inspired home appliances, practical product information and regional support for dependable everyday living.</p>
-          <a href="#catalog" className="hero-cta rise delay-3">EXPLORE THE CATALOGUE <ArrowDownRight size={19} /></a>
+    <main className="market-shell">
+      <header className="market-header">
+        <div className="market-header-inner">
+          <button className="market-icon-button market-menu-button" type="button" aria-label="Open catalogue menu" onClick={() => setMenuOpen(true)}><Menu size={22} /></button>
+          <a className="market-brand" href="#home" aria-label="GTRON marketplace home"><img src={assets.logo} alt="GTRON" /><span>MARKET</span></a>
+          <div className="market-header-search">
+            <Search size={18} />
+            <input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search products or model numbers" aria-label="Search the GTRON catalogue" />
+            {searchTerm ? <button type="button" onClick={() => setSearchTerm("")} aria-label="Clear search"><X size={16} /></button> : null}
+          </div>
+          <nav className="market-desktop-nav" aria-label="Primary navigation">
+            <button type="button" onClick={() => scrollToSection("catalogue")}>Catalogue</button>
+            <button type="button" onClick={() => scrollToSection("support")}>Service</button>
+            <a href="/admin">Admin</a>
+          </nav>
+          <button className="market-icon-button market-search-mobile" type="button" aria-label="Focus product search" onClick={() => scrollToSection("catalogue")}><Search size={22} /></button>
         </div>
-        <div className="hero-footer"><span>SCROLL TO EXPLORE</span><div /><span>2026 / PRODUCT CATALOGUE</span></div>
+      </header>
+
+      <section className="market-hero" id="home">
+        <div className="market-hero-image" style={{ backgroundImage: `url(${assets.hero})` }} />
+        <div className="market-hero-overlay" />
+        <div className="market-hero-content">
+          <p className="market-kicker"><span />GTRON HOME TECHNOLOGY</p>
+          <h1>THE RIGHT<br /><em>HOME ESSENTIALS.</em></h1>
+          <p className="market-hero-lead">Find practical GTRON appliances by category, model number, product description, and regional service support.</p>
+          <div className="market-hero-actions">
+            <button type="button" className="market-primary-button" onClick={() => scrollToSection("catalogue")}>BROWSE THE CATALOGUE <ArrowRight size={18} /></button>
+            <button type="button" className="market-text-button" onClick={() => scrollToSection("support")}>FIND SERVICE <ChevronRight size={17} /></button>
+          </div>
+        </div>
+        <div className="market-hero-card">
+          <img src={assets.mark} alt="GTRON quality mark" />
+          <div><span>GTRON STANDARD</span><strong>Designed in Japan.<br />Supported where you are.</strong></div>
+        </div>
       </section>
 
-      <section className="marquee" aria-label="Brand assurances"><div className="marquee-track"><span>DESIGNED IN JAPAN</span><b>✦</b><span>2–3 YEARS WARRANTY</span><b>✦</b><span>WIDE SERVICE NETWORK</span><b>✦</b><span>FREE DELIVERY SUPPORT</span><b>✦</b><span>DESIGNED IN JAPAN</span><b>✦</b><span>2–3 YEARS WARRANTY</span><b>✦</b><span>WIDE SERVICE NETWORK</span><b>✦</b><span>FREE DELIVERY SUPPORT</span><b>✦</b></div></section>
-
-      <section className="intro" id="heritage">
-        <div className="intro-meta"><span>01</span><span>OUR APPROACH</span></div>
-        <div className="intro-copy"><p className="section-kicker">DESIGNED FOR THE EVERYDAY</p><h2>Technology that <em>settles</em><br />into your home.</h2><p className="lead">A quieter, more refined product catalogue. Every appliance is given space, simple information, and a clear price—so choosing what you need feels effortless.</p><a href="#catalog" className="text-link">SEE OUR PRODUCTS <ArrowRight size={18} /></a></div>
-        <aside className="promise-card"><img src={assets.mark} alt="" /><p>GTRON STANDARD</p><strong>Japanese design sensibility.<br />Practical home technology.</strong></aside>
+      <section className="market-reassurance" aria-label="GTRON service assurances">
+        <span>JAPANESE-INSPIRED DESIGN</span><b>✦</b><span>2–3 YEAR WARRANTY</span><b>✦</b><span>REGIONAL SERVICE NETWORK</span><b>✦</b><span>PRODUCT SUPPORT</span>
       </section>
 
-      <section className="catalogue" id="catalog">
-        <div className="catalogue-top">
-          <div><p className="section-kicker">02 / PRODUCTS BY CATEGORY</p><h2>THE <em>CATALOGUE</em></h2></div>
-          <p>Browse the supplied GTRON product range by category, model or description. Select a product to read its full specification summary.</p>
+      <section className="market-category-strip" aria-labelledby="categories-heading">
+        <div className="market-section-heading compact"><div><p className="market-kicker">SHOP BY CATEGORY</p><h2 id="categories-heading">WHAT ARE YOU <em>LOOKING FOR?</em></h2></div><button type="button" onClick={() => setFiltersOpen(true)}>ALL CATEGORIES <SlidersHorizontal size={16} /></button></div>
+        <div className="market-category-scroller">
+          <button className={!selectedCategory ? "market-category-chip active" : "market-category-chip"} type="button" onClick={() => selectCategory(undefined)}>All products</button>
+          {categories.map(category => <button className={selectedCategory === category.slug ? "market-category-chip active" : "market-category-chip"} type="button" onClick={() => selectCategory(category.slug)} key={category.id}>{category.name}</button>)}
         </div>
-        <div className="catalogue-filters" aria-label="Product categories">
-          <button className={!selectedCategory ? "is-active" : ""} onClick={() => setSelectedCategory(undefined)} aria-pressed={!selectedCategory}>ALL <small>{totalProducts}</small></button>
-          {categories.map(category => <button key={category.id} className={selectedCategory === category.slug ? "is-active" : ""} onClick={() => setSelectedCategory(category.slug)} aria-pressed={selectedCategory === category.slug}>{category.name.toUpperCase()} <small>{category.productCount}</small></button>)}
-        </div>
-        <div className="catalogue-tools">
-          <label className="catalogue-search"><Search size={17} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="SEARCH MODEL, PRODUCT OR DESCRIPTION" aria-label="Search products" />{searchTerm ? <button type="button" onClick={() => setSearchTerm("")} aria-label="Clear product search"><X size={15} /></button> : null}</label>
-          <p>{visibleProducts.length} {visibleProducts.length === 1 ? "PRODUCT" : "PRODUCTS"} {selectedCategory ? "IN THIS CATEGORY" : "AVAILABLE"}</p>
-        </div>
-        {productsLoading ? <p className="catalogue-status">LOADING THE CATALOGUE…</p> : null}
-        {productsError ? <p className="catalogue-status">THE CATALOGUE COULD NOT BE LOADED. PLEASE TRY AGAIN.</p> : null}
-        {!productsLoading && !productsError ? <div className="catalogue-grid">{visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} onSelect={setActiveProduct} />)}</div> : null}
-        {!productsLoading && !productsError && visibleProducts.length === 0 ? <p className="catalogue-status">NO PRODUCTS MATCH THIS SEARCH. TRY A MODEL NUMBER OR A DIFFERENT CATEGORY.</p> : null}
-        {selectedCategory ? <button className="catalogue-cta" onClick={() => setSelectedCategory(undefined)}>VIEW ALL PRODUCTS <ArrowRight size={19} /></button> : null}
       </section>
+
+      <section className="market-catalogue" id="catalogue">
+        <aside className="market-filter-panel" aria-label="Catalogue category filters">
+          <div className="market-filter-heading"><span><SlidersHorizontal size={17} /> FILTER PRODUCTS</span><button type="button" onClick={() => selectCategory(undefined)}>RESET</button></div>
+          <CategoryOptions categories={categories} selectedCategory={selectedCategory} onSelect={selectCategory} />
+          <div className="market-filter-support"><p>NEED HELP CHOOSING?</p><strong>Talk to your regional GTRON service desk.</strong><button type="button" onClick={() => scrollToSection("support")}>VIEW SUPPORT <ArrowRight size={15} /></button></div>
+        </aside>
+        <div className="market-catalogue-content">
+          <div className="market-catalogue-heading">
+            <div><p className="market-kicker">CATALOGUE</p><h2>{activeCategoryName}<em>.</em></h2></div>
+            <div className="market-result-summary"><span>{visibleProducts.length}</span> PRODUCT{visibleProducts.length === 1 ? "" : "S"}</div>
+          </div>
+          <div className="market-mobile-tools">
+            <label><Search size={18} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search this catalogue" /></label>
+            <button type="button" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={18} /> FILTER</button>
+          </div>
+          {isLoading ? <div className="market-status"><PackageSearch size={22} /> Loading the GTRON catalogue…</div> : null}
+          {isError ? <div className="market-status">The catalogue could not be loaded. Please try again.</div> : null}
+          {!isLoading && !isError && visibleProducts.length ? <div className="market-products-grid">{visibleProducts.map(product => <ProductCard key={product.id} product={product} onSelect={setActiveProduct} />)}</div> : null}
+          {!isLoading && !isError && !visibleProducts.length ? <div className="market-empty"><PackageSearch size={30} /><h3>No matching products</h3><p>Try another model number, a simpler keyword, or reset the category filter.</p><button type="button" onClick={() => { setSearchTerm(""); selectCategory(undefined); }}>RESET CATALOGUE</button></div> : null}
+        </div>
+      </section>
+
+      <section className="market-support" id="support">
+        <div className="market-support-intro"><div><p className="market-kicker">GTRON SERVICE NETWORK</p><h2>SUPPORT THAT<br /><em>STAYS CLOSE.</em></h2></div><p>Use the regional contact details below for product enquiries, after-sales service, and warranty coordination.</p></div>
+        <div className="market-support-grid">{serviceLocations.map(location => <article key={location.region} className="market-support-card"><div><MapPin size={18} /><span>{location.region}</span></div><h3>{location.label}</h3><p>{location.address}</p>{location.phone ? <a href={`tel:${location.phone.replace(/[^+\d]/g, "")}`}><Phone size={15} /> {location.phone}</a> : null}</article>)}</div>
+        <div className="market-japan-contact"><img src={assets.mark} alt="" /><div><span>MANUFACTURING CONTACT · JAPAN</span><strong>Kadoma, 門真 · Osaka, Kadoma-shi 571-0050 · Japan</strong></div><a href="tel:+81229704268">+81 22 970 4268 <ArrowRight size={16} /></a></div>
+      </section>
+
+      <footer className="market-footer"><img src={assets.logo} alt="GTRON" /><p>Essential technologies for your home.</p><span>© 2026 GTRON INC.</span></footer>
+
+      <nav className="market-mobile-nav" aria-label="Mobile navigation">
+        <button type="button" onClick={() => scrollToSection("home")}><HomeIcon size={21} /><span>Home</span></button>
+        <button type="button" onClick={() => scrollToSection("catalogue")}><Store size={21} /><span>Catalogue</span></button>
+        <button type="button" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={21} /><span>Filter</span></button>
+        <button type="button" onClick={() => scrollToSection("support")}><Phone size={21} /><span>Service</span></button>
+        <button type="button" onClick={() => setMenuOpen(true)}><Menu size={21} /><span>Menu</span></button>
+      </nav>
+
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="market-sheet">
+          <SheetHeader><SheetTitle>GTRON MARKET</SheetTitle><SheetDescription>Browse products and support by category.</SheetDescription></SheetHeader>
+          <div className="market-sheet-links"><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("home"); }}>HOME <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("catalogue"); }}>CATALOGUE <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("support"); }}>SERVICE NETWORK <ChevronRight size={17} /></button><a href="/admin">ADMIN MANAGEMENT <ChevronRight size={17} /></a></div>
+          <div className="market-sheet-categories"><p>SHOP BY CATEGORY</p><CategoryOptions categories={categories} selectedCategory={selectedCategory} onSelect={selectCategory} /></div>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side="bottom" className="market-filter-sheet">
+          <SheetHeader><SheetTitle>Filter the catalogue</SheetTitle><SheetDescription>Choose a product category or clear filters to show every available model.</SheetDescription></SheetHeader>
+          <div className="market-sheet-search"><Search size={18} /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search product or model number" /></div>
+          <CategoryOptions categories={categories} selectedCategory={selectedCategory} onSelect={selectCategory} />
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={Boolean(activeProduct)} onOpenChange={open => { if (!open) setActiveProduct(null); }}>
-        <DialogContent className="product-detail-dialog" aria-describedby="product-detail-description">
-          {activeProduct ? <><DialogHeader><p className="detail-category">{activeProduct.categoryName}</p><DialogTitle>{activeProduct.modelNumber}</DialogTitle><DialogDescription id="product-detail-description">{activeProduct.title}</DialogDescription></DialogHeader><div className="detail-layout"><div className="detail-image">{activeProduct.imageUrl ? <img src={activeProduct.imageUrl} alt={`${activeProduct.title} ${activeProduct.modelNumber}`} /> : <div className="image-placeholder"><span>GTRON</span><strong>{activeProduct.modelNumber}</strong></div>}</div><div className="detail-copy"><p>{activeProduct.description}</p><div className="detail-price"><span>PRICE</span><strong>{activeProduct.price ?? "On request"}</strong></div><a href="#service-network" onClick={() => setActiveProduct(null)} className="detail-contact">FIND SERVICE SUPPORT <ArrowRight size={17} /></a></div></div></> : null}
+        <DialogContent className="market-product-dialog" aria-describedby="market-product-detail-description">
+          {activeProduct ? <><DialogHeader><p className="market-detail-category">{activeProduct.categoryName}</p><DialogTitle>{activeProduct.title}</DialogTitle><DialogDescription id="market-product-detail-description">Model {activeProduct.modelNumber}</DialogDescription></DialogHeader><div className="market-detail-layout"><div className="market-detail-image">{activeProduct.imageUrl ? <img src={activeProduct.imageUrl} alt={`${activeProduct.title} — ${activeProduct.modelNumber}`} /> : <span className="market-image-placeholder"><strong>G TRON</strong>{activeProduct.modelNumber}</span>}</div><div className="market-detail-copy"><p>{activeProduct.description}</p><div><span>PRICE</span><strong>{activeProduct.price || "Price on request"}</strong></div><button type="button" onClick={() => { setActiveProduct(null); scrollToSection("support"); }}>FIND REGIONAL SUPPORT <ArrowRight size={17} /></button></div></div></> : null}
         </DialogContent>
       </Dialog>
 
-      <section className="service" id="service">
-        <div className="service-heading"><p className="section-kicker">AFTER YOU BUY</p><h2>DEPENDABLE<br /><em>BY DESIGN.</em></h2></div>
-        <div className="service-list"><div><ShieldCheck size={24} /><h3>2–3 YEARS</h3><p>Warranty support across selected product ranges.</p></div><div><Wrench size={24} /><h3>SERVICE READY</h3><p>Regional support contacts across India, Sri Lanka, Nepal, Bangladesh, Oman and Qatar.</p></div><div><Sparkles size={24} /><h3>PRODUCT DETAIL</h3><p>Search by model, read descriptions and find the right support contact before you buy.</p></div></div>
-      </section>
-
-      <section className="service-network" id="service-network">
-        <div className="network-heading"><div><p className="section-kicker">03 / SERVICE NETWORK</p><h2>SUPPORT,<br /><em>WHERE YOU ARE.</em></h2></div><p>For product enquiries, service coordination and regional assistance, contact the GTRON network below.</p></div>
-        <div className="location-grid">{serviceLocations.map(location => <article className="location-card" key={location.region}><div className="location-card-top"><MapPin size={19} /><p>{location.region}</p></div><h3>{location.label}</h3><address>{location.address.map(line => <span key={line}>{line}</span>)}</address>{location.phones?.length ? <div className="phone-list">{location.phones.map(phone => <a key={`${location.region}-${phone.number}`} href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><Phone size={14} /><span>{phone.label ? `${phone.label}: ` : ""}{phone.number}</span></a>)}</div> : null}{location.email ? <a className="email-link" href={`mailto:${location.email}`}><Mail size={14} />{location.email}</a> : null}</article>)}</div>
-      </section>
-
-      <footer><img src={assets.logo} alt="GTRON" /><span>ESSENTIAL TECHNOLOGIES FOR YOUR HOME</span><span>GTRON INC. © 2026</span></footer>
-
       <style>{`
-        .site-shell{overflow:hidden;background:var(--gtron-paper)}
-        .hero{min-height:760px;position:relative;color:#fff;background:#111316;display:flex;flex-direction:column;isolation:isolate}.hero-image{position:absolute;inset:0;background-position:center;background-size:cover;opacity:.78;z-index:-2}.hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,11,13,.94) 0%,rgba(9,11,13,.7) 44%,rgba(9,11,13,.25) 100%)}.hero-noise{position:absolute;inset:0;opacity:.18;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.42) .7px,transparent .8px);background-size:5px 5px;mix-blend-mode:soft-light;pointer-events:none}.nav{height:96px;padding:0 clamp(22px,6vw,90px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.16)}.brand img{display:block;width:126px;height:48px;object-fit:contain;object-position:left;filter:drop-shadow(0 2px 9px rgba(0,0,0,.3))}.nav nav{display:flex;gap:30px}.nav nav a{color:#f4f1ec;text-decoration:none;font-size:11px;letter-spacing:1.55px;font-weight:700;position:relative}.nav nav a:first-child:after{content:"";position:absolute;left:0;bottom:-10px;width:100%;height:2px;background:var(--gtron-red)}.menu{display:none;color:#fff;background:none;border:0}.hero-content{padding:clamp(100px,18vh,160px) clamp(22px,12vw,180px) 65px;max-width:930px}.eyebrow,.section-kicker{font-size:11px;letter-spacing:1.7px;font-weight:700;display:flex;align-items:center;gap:10px}.eyebrow i{width:25px;height:2px;background:var(--gtron-red);display:inline-block}.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(74px,11vw,162px);line-height:.78;letter-spacing:-3px;margin:30px 0 24px;font-weight:700}.hero h1 em,.catalogue h2 em,.intro h2 em,.service h2 em{font-style:normal;color:var(--gtron-red)}.hero-content>p{max-width:410px;line-height:1.6;color:#e9e6e1;font-size:16px;margin:0 0 32px}.hero-cta{display:inline-flex;align-items:center;gap:22px;color:#111316;text-decoration:none;background:#f8f5ef;padding:15px 19px 15px 22px;font-size:11px;letter-spacing:1.35px;font-weight:700;transition:transform .18s var(--ease-out)}.hero-cta:hover{transform:translateY(-3px)}.hero-cta:active{transform:scale(.97)}.hero-footer{margin-top:auto;padding:0 clamp(22px,6vw,90px) 31px;display:flex;align-items:center;gap:14px;color:#c9c5bd;font-size:9px;letter-spacing:1.55px}.hero-footer div{height:1px;flex:1;background:rgba(255,255,255,.25)}
-        .marquee{overflow:hidden;background:var(--gtron-red);color:#fff;padding:15px 0;white-space:nowrap}.marquee-track{width:max-content;display:flex;align-items:center;gap:26px;font:600 12px/1 "Barlow Condensed",sans-serif;letter-spacing:1.85px}.marquee-track b{font-size:11px;color:#ffc6c7}.intro{min-height:630px;padding:112px clamp(22px,9vw,145px);display:grid;grid-template-columns:1fr minmax(380px,2.15fr) minmax(245px,1fr);gap:50px;background:var(--gtron-mist);position:relative}.intro:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(23,25,29,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(23,25,29,.035) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,#000,transparent 75%);pointer-events:none}.intro>*{position:relative}.intro-meta{display:flex;flex-direction:column;justify-content:space-between;color:var(--gtron-muted);font:500 12px "Barlow Condensed",sans-serif;letter-spacing:1.5px}.intro-meta span:first-child{font-size:54px;line-height:1;color:var(--gtron-red)}.intro-copy h2,.catalogue h2,.service h2{font:600 clamp(48px,6vw,88px)/.85 "Barlow Condensed",sans-serif;letter-spacing:-1.6px;margin:18px 0 28px}.lead{max-width:450px;color:#66625c;line-height:1.75;font-size:15px}.text-link{display:inline-flex;align-items:center;gap:9px;margin-top:18px;color:var(--gtron-ink);text-decoration:none;border-bottom:1px solid var(--gtron-red);padding-bottom:7px;font-size:11px;letter-spacing:1.3px;font-weight:700}.promise-card{background:var(--gtron-deep);color:#fff;align-self:end;padding:28px;min-height:305px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:22px 22px 0 #d8d4cd}.promise-card img{width:49px;height:49px;object-fit:contain;object-position:left}.promise-card p{font-size:10px;letter-spacing:1.6px;color:#c3bfb9;margin:0}.promise-card strong{font:500 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.2px}
-        .catalogue{padding:112px clamp(22px,6vw,90px) 120px;background:#fbfaf8}.catalogue-top{display:grid;grid-template-columns:1.3fr 1fr;align-items:end;gap:40px;margin-bottom:28px;border-bottom:1px solid var(--gtron-line);padding-bottom:28px}.catalogue-top p:last-child{max-width:390px;margin:0 0 5px;color:var(--gtron-muted);line-height:1.65;font-size:14px}.catalogue h2{margin:13px 0 0}.catalogue-filters{display:flex;gap:9px;overflow-x:auto;padding:0 0 26px}.catalogue-filters button{border:1px solid #d9d5cf;background:transparent;color:#605c56;white-space:nowrap;padding:9px 12px;font-size:10px;font-weight:700;letter-spacing:1px;transition:background .18s var(--ease-out),color .18s var(--ease-out),border-color .18s var(--ease-out)}.catalogue-filters button:hover,.catalogue-filters button.is-active{background:var(--gtron-deep);color:#fff;border-color:var(--gtron-deep)}.catalogue-filters small{margin-left:5px;color:var(--gtron-red);font:600 13px "Barlow Condensed"}.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}.catalogue-status{border:1px dashed #d9d5cf;padding:30px 20px;color:var(--gtron-muted);font-size:11px;letter-spacing:1.1px;text-align:center}.product-card{background:#fff;border:1px solid #e6e2dc;min-width:0;transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out)}.product-card:hover{transform:translateY(-7px);box-shadow:0 18px 32px rgba(22,22,22,.1)}.product-media{aspect-ratio:1/1.08;position:relative;background:#f4f1ec;overflow:hidden;padding:18px;display:flex;align-items:center;justify-content:center}.product-media:after{content:"";position:absolute;width:62%;height:11px;background:rgba(31,28,25,.13);filter:blur(9px);border-radius:50%;bottom:20px;left:19%}.product-media img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;position:relative;z-index:1}.image-placeholder{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px dashed #cfc9c1;color:var(--gtron-muted);position:relative;z-index:1}.image-placeholder span{font-size:10px;letter-spacing:2px}.image-placeholder strong{font:600 25px "Barlow Condensed";margin-top:7px;color:var(--gtron-red)}.corner-code{position:absolute;top:14px;left:16px;color:var(--gtron-red);font:600 16px "Barlow Condensed";z-index:2}.product-info{padding:21px 20px 17px}.product-info p{font-size:9px;color:var(--gtron-red);font-weight:700;letter-spacing:1.4px;margin:0 0 9px}.product-info h3{font:600 27px/.9 "Barlow Condensed";letter-spacing:.2px;margin:0 0 8px}.product-info h4{font-size:12px;font-weight:500;margin:0;color:#6e6a65}.product-bottom{border-top:1px solid var(--gtron-line);padding-top:15px;margin-top:19px;display:flex;justify-content:space-between;align-items:center}.product-bottom span{font:600 15px "Barlow Condensed";color:var(--gtron-red);letter-spacing:.4px}.product-bottom button{border:0;border-radius:50%;width:28px;height:28px;background:var(--gtron-deep);color:#fff;display:grid;place-items:center;transition:background .16s ease,transform .16s ease}.product-bottom button:hover{background:var(--gtron-red);transform:rotate(45deg)}.product-bottom svg{width:14px}.catalogue-cta{display:flex;align-items:center;gap:17px;margin:52px auto 0;border:1px solid var(--gtron-ink);padding:15px 24px;background:none;font-size:11px;font-weight:700;letter-spacing:1.5px;transition:background .2s ease,color .2s ease}.catalogue-cta:hover{background:var(--gtron-ink);color:#fff}
-        .service{background:var(--gtron-deep);color:#fff;padding:104px clamp(22px,9vw,145px);display:grid;grid-template-columns:1fr 1.6fr;gap:90px;position:relative}.service:after{content:"";position:absolute;right:8vw;top:0;width:1px;height:100%;background:rgba(255,255,255,.13)}.service h2{margin-top:16px}.service-list{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-self:end}.service-list div{border-top:1px solid rgba(255,255,255,.24);padding-top:21px}.service-list svg{color:var(--gtron-red);margin-bottom:32px}.service-list h3{font:600 24px "Barlow Condensed";letter-spacing:1px;margin:0 0 10px}.service-list p{font-size:13px;line-height:1.6;color:#bbb7b0;margin:0}footer{padding:30px clamp(22px,6vw,90px);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;background:#0a0c0f;color:#a7a39c;font-size:9px;letter-spacing:1.3px}footer img{width:104px;height:34px;object-fit:contain;object-position:left}footer span:nth-child(2){text-align:center}footer span:last-child{text-align:right}
-        @media(max-width:900px){.nav nav{display:none}.menu{display:block}.hero{min-height:650px}.hero-content{padding-left:7vw}.intro{grid-template-columns:1fr;gap:44px;padding-block:72px}.intro-meta{flex-direction:row;align-items:center}.intro-meta span:first-child{font-size:32px}.promise-card{max-width:340px;min-height:250px}.service{grid-template-columns:1fr;gap:45px}.service-list{max-width:800px}.service:after{display:none}}
-        @media(max-width:560px){.hero-content{padding-top:105px}.hero h1{font-size:76px;letter-spacing:-2px}.hero-footer span:last-child{display:none}.catalogue-top{grid-template-columns:1fr;gap:18px}.catalogue-grid{grid-template-columns:1fr}.service-list{grid-template-columns:1fr;gap:36px}.service{padding-block:70px}.service-list svg{margin-bottom:18px}.nav{height:78px}.brand img{width:104px}.intro{padding-inline:26px}footer{grid-template-columns:1fr;gap:16px}footer span:nth-child(2),footer span:last-child{text-align:left}}
-        .catalogue-filters{padding-bottom:17px}.catalogue-tools{display:flex;justify-content:space-between;gap:24px;align-items:center;margin:0 0 28px}.catalogue-tools>p{font:600 11px "Barlow Condensed";letter-spacing:1.25px;color:#77716b;white-space:nowrap;margin:0}.catalogue-search{width:min(430px,100%);border:1px solid #d9d5cf;background:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--gtron-red)}.catalogue-search input{border:0;outline:0;box-shadow:none;background:transparent;width:100%;height:43px;color:var(--gtron-ink);font-size:11px;letter-spacing:1px}.catalogue-search input::placeholder{color:#8a857e}.catalogue-search button{border:0;background:transparent;color:#6e6a65;padding:4px;display:grid;place-items:center}.product-card{display:flex;flex-direction:column}.product-info{display:flex;flex:1;flex-direction:column}.product-info .product-description{font-size:12px!important;font-weight:400!important;letter-spacing:0!important;color:#77716b!important;line-height:1.55;margin:14px 0 0!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.product-bottom{margin-top:auto}.product-bottom button{width:31px;height:31px}.product-detail-dialog{max-width:780px!important;border:0!important;border-radius:0!important;background:#fbfaf8!important;padding:32px!important}.detail-category{font-size:10px!important;font-weight:700;letter-spacing:1.5px;color:var(--gtron-red);margin:0}.product-detail-dialog [data-slot="dialog-title"]{font:600 46px/.9 "Barlow Condensed";letter-spacing:.3px;color:var(--gtron-ink)}.product-detail-dialog [data-slot="dialog-description"]{font-size:14px;color:#6e6a65}.detail-layout{display:grid;grid-template-columns:minmax(220px,.95fr) 1.15fr;gap:28px;align-items:start;margin-top:8px}.detail-image{background:#f1eee8;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:22px}.detail-image img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}.detail-copy>p{font-size:14px;line-height:1.75;color:#5c5751;margin:0}.detail-price{margin-top:25px;border-top:1px solid #ddd7cf;padding-top:15px;display:flex;justify-content:space-between;align-items:end}.detail-price span{font-size:10px;font-weight:700;letter-spacing:1.3px;color:#716c65}.detail-price strong{font:600 23px "Barlow Condensed";color:var(--gtron-red)}.detail-contact{display:inline-flex;align-items:center;gap:9px;color:var(--gtron-ink);font-size:10px;font-weight:700;letter-spacing:1.15px;text-decoration:none;border-bottom:1px solid var(--gtron-red);padding-bottom:7px;margin-top:25px}.service-network{padding:112px clamp(22px,6vw,90px);background:#eeeae3}.network-heading{display:grid;grid-template-columns:1.3fr 1fr;gap:42px;align-items:end;border-bottom:1px solid #d5d0c8;padding-bottom:30px}.network-heading h2{font:600 clamp(45px,6vw,82px)/.86 "Barlow Condensed";letter-spacing:-1.5px;margin:16px 0 0}.network-heading h2 em{font-style:normal;color:var(--gtron-red)}.network-heading>p{font-size:14px;line-height:1.7;color:#68635d;margin:0 0 3px;max-width:390px}.location-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:28px}.location-card{background:#fbfaf8;padding:25px;min-height:286px;display:flex;flex-direction:column;border-top:3px solid var(--gtron-red);box-shadow:0 8px 22px rgba(38,34,29,.06)}.location-card-top{display:flex;align-items:center;gap:8px;color:var(--gtron-red)}.location-card-top svg{flex:none}.location-card-top p{font-size:10px;letter-spacing:1.5px;font-weight:700;margin:0}.location-card h3{font:600 27px/1 "Barlow Condensed";letter-spacing:.3px;margin:17px 0 15px;color:var(--gtron-ink)}.location-card address{font-style:normal;font-size:13px;line-height:1.63;color:#68635d}.location-card address span{display:block}.phone-list{margin-top:auto;padding-top:18px;border-top:1px solid #e0dbd2;display:flex;flex-direction:column;gap:8px}.phone-list a,.email-link{display:flex;align-items:flex-start;gap:7px;color:#b92335;text-decoration:none;font-size:12px;line-height:1.35}.phone-list svg,.email-link svg{margin-top:1px;flex:none}.email-link{margin-top:11px;overflow-wrap:anywhere}.location-card:first-child{grid-row:span 2;min-height:585px}.location-card:first-child .phone-list{gap:10px}.location-card:first-child .phone-list a{font-size:13px}.location-card:first-child .phone-list a:not(:last-child){border-bottom:1px solid #eeeae4;padding-bottom:9px}@media(max-width:900px){.network-heading{grid-template-columns:1fr;gap:18px}.location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.location-card:first-child{grid-row:auto;min-height:0}.location-card:first-child .phone-list{margin-top:18px}}@media(max-width:560px){.catalogue-tools{align-items:stretch;flex-direction:column;gap:10px}.catalogue-tools>p{white-space:normal}.detail-layout{grid-template-columns:1fr}.product-detail-dialog{padding:24px!important;max-height:88vh;overflow-y:auto}.product-detail-dialog [data-slot="dialog-title"]{font-size:39px}.service-network{padding-block:72px}.location-grid{grid-template-columns:1fr}.location-card{min-height:0}.location-card:first-child{min-height:0}}
+        .market-shell{--market-red:#e23a3f;--market-ink:#131518;--market-paper:#f8f7f3;--market-line:#e4e1da;background:var(--market-paper);color:var(--market-ink);padding-bottom:0;overflow:hidden}.market-header{position:sticky;top:0;z-index:35;background:rgba(255,255,255,.96);backdrop-filter:blur(13px);border-bottom:1px solid var(--market-line)}.market-header-inner{height:76px;max-width:1420px;padding:0 clamp(17px,4vw,58px);margin:auto;display:grid;grid-template-columns:auto auto minmax(220px,1fr) auto auto;align-items:center;gap:20px}.market-icon-button{width:42px;height:42px;border:0;background:transparent;display:grid;place-items:center;color:var(--market-ink);cursor:pointer;border-radius:50%;transition:background .18s var(--ease-out),transform .18s var(--ease-out)}.market-icon-button:hover{background:#f2f0eb}.market-icon-button:active{transform:scale(.96)}.market-brand{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none}.market-brand img{width:83px;height:36px;object-fit:contain}.market-brand span{font-size:10px;letter-spacing:1.1px;background:var(--market-ink);padding:7px 9px 6px;border-radius:999px;font-weight:800}.market-header-search{max-width:570px;margin:auto;width:100%;border:1px solid var(--market-line);height:42px;background:#fbfaf8;display:flex;align-items:center;padding:0 13px;gap:9px;color:#77746f;border-radius:3px}.market-header-search input,.market-mobile-tools input,.market-sheet-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:13px;color:var(--market-ink)}.market-header-search button{border:0;background:none;color:#6d6a66;display:grid;place-items:center;cursor:pointer}.market-desktop-nav{display:flex;align-items:center;gap:20px}.market-desktop-nav button,.market-desktop-nav a{font-size:11px;font-weight:800;letter-spacing:.75px;color:var(--market-ink);background:none;border:0;text-decoration:none;cursor:pointer;padding:8px 0}.market-desktop-nav a{color:var(--market-red)}.market-search-mobile{display:none}.market-hero{min-height:535px;position:relative;color:#fff;isolation:isolate;display:flex;align-items:center}.market-hero-image,.market-hero-overlay{position:absolute;inset:0;z-index:-2}.market-hero-image{background-size:cover;background-position:center}.market-hero-overlay{z-index:-1;background:linear-gradient(90deg,rgba(9,11,13,.95) 0%,rgba(9,11,13,.82) 42%,rgba(9,11,13,.18) 100%)}.market-hero-content{max-width:1420px;margin:0 auto;width:100%;padding:76px clamp(22px,10vw,150px)}.market-kicker{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:10px;letter-spacing:1.5px;font-weight:800;color:inherit}.market-kicker span{width:24px;height:2px;background:var(--market-red)}.market-hero h1,.market-section-heading h2,.market-catalogue-heading h2,.market-support h2{font-family:"Barlow Condensed",sans-serif;margin:0;font-weight:700;line-height:.85;letter-spacing:-1.8px}.market-hero h1{font-size:clamp(58px,7.8vw,116px);max-width:650px}.market-hero h1 em,.market-section-heading h2 em,.market-catalogue-heading h2 em,.market-support h2 em{font-style:normal;color:var(--market-red)}.market-hero-lead{max-width:448px;color:#e9e6e1;font-size:16px;line-height:1.65;margin:24px 0 30px}.market-hero-actions{display:flex;align-items:center;gap:20px}.market-primary-button{display:inline-flex;gap:18px;align-items:center;background:#fff;color:var(--market-ink);border:0;padding:15px 18px;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:transform .18s var(--ease-out)}.market-primary-button:hover{transform:translateY(-2px)}.market-primary-button:active{transform:scale(.97)}.market-text-button{display:inline-flex;align-items:center;gap:3px;color:#fff;background:none;border:0;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer}.market-hero-card{position:absolute;right:clamp(22px,7vw,105px);bottom:35px;display:flex;align-items:center;gap:14px;padding:14px 17px;background:rgba(255,255,255,.94);color:var(--market-ink);width:278px;border-left:3px solid var(--market-red)}.market-hero-card img{width:31px;height:31px;object-fit:contain}.market-hero-card span,.market-hero-card strong{display:block}.market-hero-card span{font-size:9px;letter-spacing:1.1px;font-weight:800;color:var(--market-red);margin-bottom:4px}.market-hero-card strong{font-size:12px;line-height:1.35}.market-reassurance{background:var(--market-red);color:#fff;min-height:35px;display:flex;gap:20px;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-size:9px;font-weight:800;letter-spacing:1.35px;padding:0 20px}.market-reassurance b{opacity:.7}.market-category-strip{max-width:1420px;margin:auto;padding:68px clamp(17px,4vw,58px) 35px}.market-section-heading{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:27px}.market-section-heading h2{font-size:clamp(34px,4vw,59px)}.market-section-heading.compact>button{display:flex;align-items:center;gap:9px;background:none;border:0;color:var(--market-ink);font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer;padding:10px 0}.market-category-scroller{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.market-category-scroller::-webkit-scrollbar{display:none}.market-category-chip{white-space:nowrap;border:1px solid var(--market-line);background:#fff;padding:11px 15px;font-size:11px;font-weight:700;color:#444;cursor:pointer;border-radius:2px;transition:background .18s var(--ease-out),border .18s var(--ease-out),color .18s var(--ease-out)}.market-category-chip:hover,.market-category-chip.active{background:var(--market-ink);border-color:var(--market-ink);color:#fff}.market-catalogue{max-width:1420px;margin:auto;padding:22px clamp(17px,4vw,58px) 88px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:36px}.market-filter-panel{align-self:start;border-top:2px solid var(--market-ink);border-bottom:1px solid var(--market-line);padding:16px 0 22px}.market-filter-heading{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:15px}.market-filter-heading span{display:flex;align-items:center;gap:7px}.market-filter-heading button{border:0;background:none;color:var(--market-red);font-size:9px;font-weight:800;cursor:pointer}.market-category-options{display:grid;border-top:1px solid var(--market-line)}.market-category-options>button{display:flex;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--market-line);background:transparent;padding:11px 1px;text-align:left;font-size:12px;color:#4a4844;cursor:pointer}.market-category-options>button:hover,.market-category-options>button.is-active{color:var(--market-red);font-weight:800}.market-category-options small{color:#99958f;font-size:10px}.market-filter-support{padding:22px 0 2px}.market-filter-support p{font-size:9px;font-weight:800;letter-spacing:1.1px;color:var(--market-red);margin:0 0 6px}.market-filter-support strong{display:block;font-size:14px;line-height:1.4}.market-filter-support button{margin-top:13px;display:flex;gap:5px;align-items:center;border:0;background:none;padding:0;font-size:10px;font-weight:800;letter-spacing:.8px;cursor:pointer}.market-catalogue-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:24px}.market-catalogue-heading h2{font-size:clamp(36px,4vw,62px);text-transform:uppercase}.market-result-summary{border:1px solid var(--market-line);padding:10px 12px;font-size:10px;font-weight:800;letter-spacing:1px;white-space:nowrap}.market-result-summary span{color:var(--market-red);font-size:16px;margin-right:4px}.market-mobile-tools{display:none}.market-products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.market-product-card{background:#fff;border:1px solid var(--market-line);min-width:0;display:flex;flex-direction:column;transition:box-shadow .22s var(--ease-out),transform .22s var(--ease-out)}.market-product-card:hover{box-shadow:0 12px 28px rgba(17,19,22,.1);transform:translateY(-3px)}.market-product-image{height:210px;width:100%;background:#f5f2ec;border:0;border-bottom:1px solid var(--market-line);position:relative;overflow:hidden;cursor:pointer;padding:0;display:grid;place-items:center}.market-product-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .25s var(--ease-out)}.market-product-card:hover .market-product-image img{transform:scale(1.045)}.market-product-tag{position:absolute;top:9px;left:9px;z-index:1;background:#fff;padding:5px 7px;color:#5a5751;font-size:8px;letter-spacing:.7px;font-weight:800;text-transform:uppercase;max-width:74%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.market-view-product{position:absolute;bottom:9px;right:9px;background:var(--market-ink);color:#fff;padding:7px 8px;display:flex;align-items:center;gap:5px;font-size:8px;letter-spacing:.7px;font-weight:800;opacity:0;transform:translateY(4px);transition:opacity .18s var(--ease-out),transform .18s var(--ease-out)}.market-product-card:hover .market-view-product{opacity:1;transform:translateY(0)}.market-image-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#77736c;font-size:11px;background:linear-gradient(135deg,#edeae3,#f9f7f1)}.market-image-placeholder strong{font-family:"Barlow Condensed",sans-serif;letter-spacing:1px;font-size:20px;color:var(--market-red)}.market-product-copy{padding:13px 13px 12px;display:flex;flex-direction:column;min-height:156px}.market-model{font-size:9px;letter-spacing:1px;color:var(--market-red);font-weight:800;margin:0 0 5px}.market-product-copy h3{font-size:13px;line-height:1.22;margin:0;color:var(--market-ink);min-height:32px}.market-description{font-size:11px;line-height:1.42;color:#706d67;margin:8px 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.market-product-footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}.market-product-footer strong{font-family:"Barlow Condensed",sans-serif;font-size:17px;letter-spacing:.2px}.market-heart{width:29px;height:29px;border-radius:50%;border:1px solid var(--market-line);background:#fff;display:grid;place-items:center;color:var(--market-ink);cursor:pointer}.market-status,.market-empty{min-height:280px;border:1px dashed var(--market-line);background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#6f6b65;font-size:13px}.market-empty h3{margin:0;color:var(--market-ink)}.market-empty p{margin:0;max-width:330px;text-align:center;line-height:1.55}.market-empty button{background:var(--market-ink);color:#fff;border:0;padding:11px 13px;font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer;margin-top:6px}.market-support{background:var(--market-ink);color:#fff;padding:76px max(17px,calc((100vw - 1304px)/2)) 80px}.market-support-intro{display:flex;justify-content:space-between;align-items:end;gap:45px;margin-bottom:32px}.market-support h2{font-size:clamp(41px,5.2vw,75px)}.market-support-intro>p{max-width:365px;color:#bdbbb7;line-height:1.6;font-size:14px;margin:0}.market-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#3a3d42;border:1px solid #3a3d42}.market-support-card{background:#1a1c20;padding:21px;min-height:172px}.market-support-card>div{display:flex;gap:8px;align-items:center;color:#e23a3f;font-size:9px;letter-spacing:1.1px;font-weight:800}.market-support-card h3{font-size:16px;margin:22px 0 7px}.market-support-card p{font-size:12px;line-height:1.45;color:#bdbbb7;margin:0 0 14px}.market-support-card a{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:12px;text-decoration:none}.market-japan-contact{margin-top:22px;background:#f8f7f3;color:var(--market-ink);padding:17px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:15px;align-items:center}.market-japan-contact img{width:37px;height:37px;object-fit:contain}.market-japan-contact span,.market-japan-contact strong{display:block}.market-japan-contact span{font-size:9px;letter-spacing:1px;font-weight:800;color:var(--market-red);margin-bottom:4px}.market-japan-contact strong{font-size:13px}.market-japan-contact a{display:flex;align-items:center;gap:6px;color:var(--market-ink);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}.market-footer{background:#0c0e10;color:#aba9a3;padding:25px max(17px,calc((100vw - 1304px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:10px;letter-spacing:.7px}.market-footer img{width:76px;height:29px;object-fit:contain}.market-footer p{margin:0}.market-mobile-nav{display:none}.market-sheet{background:#fbfaf7!important;color:var(--market-ink);padding:18px!important}.market-sheet [data-slot=sheet-header]{padding:6px 0 16px;border-bottom:1px solid var(--market-line)}.market-sheet-links{display:grid;margin:16px 0}.market-sheet-links button,.market-sheet-links a{border:0;border-bottom:1px solid var(--market-line);background:transparent;padding:13px 0;color:var(--market-ink);font-size:11px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;cursor:pointer}.market-sheet-categories{margin-top:10px}.market-sheet-categories>p{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--market-red)}.market-filter-sheet{background:#fbfaf7!important;color:var(--market-ink);padding:20px!important;border-radius:18px 18px 0 0}.market-filter-sheet [data-slot=sheet-header]{padding:0 0 14px}.market-sheet-search{border:1px solid var(--market-line);padding:10px 11px;display:flex;gap:8px;align-items:center;margin-bottom:13px}.market-product-dialog{max-width:850px!important;background:#fbfaf7!important;color:var(--market-ink)!important;padding:28px!important}.market-detail-category{font-size:10px;letter-spacing:1px;color:var(--market-red);font-weight:800;margin:0 0 6px}.market-product-dialog [data-slot=dialog-title]{font-family:"Barlow Condensed",sans-serif;font-size:38px;line-height:.95}.market-detail-layout{display:grid;grid-template-columns:1.04fr .96fr;gap:26px;margin-top:14px}.market-detail-image{min-height:340px;background:#f0ede7;display:grid;place-items:center}.market-detail-image img{width:100%;height:100%;max-height:410px;object-fit:contain;mix-blend-mode:multiply}.market-detail-copy{padding:8px 0}.market-detail-copy>p{font-size:15px;line-height:1.65;color:#5f5c57;margin:0 0 24px}.market-detail-copy>div{border-top:1px solid var(--market-line);border-bottom:1px solid var(--market-line);padding:15px 0;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.market-detail-copy>div span{font-size:10px;letter-spacing:1px;font-weight:800}.market-detail-copy>div strong{font-family:"Barlow Condensed",sans-serif;font-size:25px}.market-detail-copy button{border:0;background:var(--market-ink);color:#fff;padding:13px 14px;display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:1px;font-weight:800;cursor:pointer}
+        @media (max-width:1060px){.market-products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.market-header-inner{grid-template-columns:auto auto minmax(160px,1fr) auto;gap:13px}.market-desktop-nav{gap:13px}.market-desktop-nav a{display:none}.market-hero-card{display:none}.market-catalogue{grid-template-columns:210px minmax(0,1fr);gap:24px}.market-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media (max-width:760px){.market-shell{padding-bottom:73px}.market-header-inner{height:62px;padding:0 13px;grid-template-columns:auto 1fr auto;gap:9px}.market-brand{justify-self:center}.market-brand img{width:71px;height:31px}.market-brand span{font-size:8px;padding:5px 6px}.market-header-search,.market-desktop-nav{display:none}.market-search-mobile{display:grid}.market-hero{min-height:560px}.market-hero-image{background-position:63% center}.market-hero-overlay{background:linear-gradient(90deg,rgba(9,11,13,.93),rgba(9,11,13,.7) 75%,rgba(9,11,13,.25))}.market-hero-content{padding:69px 24px 60px}.market-hero h1{font-size:61px;letter-spacing:-1px}.market-hero-lead{font-size:14px;max-width:330px}.market-hero-actions{align-items:start;flex-direction:column;gap:16px}.market-primary-button{font-size:10px;padding:14px}.market-reassurance{justify-content:flex-start;font-size:8px;gap:14px}.market-category-strip{padding:44px 17px 20px}.market-section-heading{align-items:start;margin-bottom:18px}.market-section-heading h2{font-size:37px}.market-section-heading.compact>button{font-size:9px;white-space:nowrap}.market-catalogue{display:block;padding:26px 13px 50px}.market-filter-panel{display:none}.market-catalogue-heading{padding:0 4px;margin-bottom:17px}.market-catalogue-heading h2{font-size:39px}.market-result-summary{font-size:8px;padding:8px}.market-result-summary span{font-size:14px}.market-mobile-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}.market-mobile-tools label{display:flex;align-items:center;gap:8px;border:1px solid var(--market-line);background:#fff;padding:0 10px;height:40px}.market-mobile-tools button{display:flex;align-items:center;gap:6px;background:var(--market-ink);color:#fff;border:0;padding:0 11px;font-size:9px;letter-spacing:.7px;font-weight:800}.market-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.market-product-image{height:159px}.market-product-copy{padding:10px;min-height:151px}.market-product-copy h3{font-size:12px}.market-description{font-size:10px;margin:6px 0 9px}.market-product-footer strong{font-size:15px}.market-view-product{display:none}.market-support{padding:52px 17px}.market-support-intro{display:block;margin-bottom:23px}.market-support h2{font-size:49px}.market-support-intro>p{font-size:13px;margin-top:18px}.market-support-grid{grid-template-columns:1fr}.market-support-card{min-height:148px;padding:18px}.market-japan-contact{grid-template-columns:auto 1fr;padding:15px}.market-japan-contact a{grid-column:1/-1;padding-top:6px}.market-japan-contact strong{font-size:12px;line-height:1.4}.market-footer{padding:23px 17px;display:grid;grid-template-columns:auto 1fr;gap:8px}.market-footer span{grid-column:1/-1;font-size:9px}.market-mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;height:69px;background:rgba(255,255,255,.97);backdrop-filter:blur(13px);border-top:1px solid var(--market-line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px env(safe-area-inset-bottom)}.market-mobile-nav button{border:0;background:transparent;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;color:#56534f;font-size:8px;font-weight:800;cursor:pointer}.market-mobile-nav button:nth-child(2){color:var(--market-red)}.market-mobile-nav span{line-height:1}.market-detail-layout{grid-template-columns:1fr;gap:16px}.market-detail-image{min-height:235px}.market-product-dialog{width:calc(100vw - 24px)!important;max-height:88vh;overflow:auto;padding:24px 17px!important}.market-product-dialog [data-slot=dialog-title]{font-size:31px}.market-detail-copy>p{font-size:14px}.market-filter-sheet .market-category-options{max-height:280px;overflow:auto}.market-sheet{width:88%!important}.market-status,.market-empty{min-height:240px}}
+        @media (max-width:380px){.market-hero h1{font-size:53px}.market-products-grid{gap:7px}.market-product-image{height:145px}.market-category-chip{padding:9px 11px;font-size:10px}.market-section-heading h2{font-size:33px}}
       `}</style>
     </main>
   );

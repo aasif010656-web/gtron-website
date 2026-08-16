@@ -8,3 +8,5 @@
 - [x] Import all category-wise model numbers and descriptions from the user-provided Web.zip catalogue data.
 - [x] Link the available ZIP product images to their matching model numbers while preserving the ability to replace them later.
 - [x] Provide image upload, image replacement, and price editing controls in the protected GTRON admin panel.
+- [ ] Diagnose and restore the mobile GTRON testing URL that currently returns a 404 page.
+- [ ] Prepare the GTRON application for publishing and connect the requested custom domain gtronkw.com.

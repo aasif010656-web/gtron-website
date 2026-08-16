@@ -7,6 +7,7 @@ const catalogueDb = vi.hoisted(() => ({
   getPublicProductByModel: vi.fn(),
   listAdminProducts: vi.fn(),
   listAdminCategories: vi.fn(),
+  createAdminProduct: vi.fn(),
   updateAdminProduct: vi.fn(),
   updateAdminCategory: vi.fn(),
 }));
@@ -74,6 +75,49 @@ describe("catalogue router", () => {
       title: "GTRON Juicer Blender",
       price: null,
     });
+  });
+
+  it("creates a new product with normalized specifications and price for an admin", async () => {
+    catalogueDb.createAdminProduct.mockResolvedValue(79);
+    const caller = appRouter.createCaller(createContext("admin"));
+
+    await expect(caller.admin.products.create({
+      categoryId: 2,
+      modelNumber: "GT-9999",
+      title: "GTRON Test Blender",
+      description: "A catalogue test product.",
+      specifications: ["1000W", "1.5L jar"],
+      price: " 14.990 KD ",
+      isVisible: true,
+      displayOrder: 99,
+    })).resolves.toEqual({ productId: 79 });
+
+    expect(catalogueDb.createAdminProduct).toHaveBeenCalledWith({
+      categoryId: 2,
+      modelNumber: "GT-9999",
+      title: "GTRON Test Blender",
+      description: "A catalogue test product.",
+      specifications: JSON.stringify(["1000W", "1.5L jar"]),
+      price: "14.990 KD",
+      isVisible: true,
+      displayOrder: 99,
+    });
+  });
+
+  it("rejects product creation from non-admin users", async () => {
+    const caller = appRouter.createCaller(createContext("user"));
+
+    await expect(caller.admin.products.create({
+      categoryId: 2,
+      modelNumber: "GT-9999",
+      title: "GTRON Test Blender",
+      description: "A catalogue test product.",
+      specifications: [],
+      price: null,
+      isVisible: true,
+      displayOrder: 99,
+    })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(catalogueDb.createAdminProduct).not.toHaveBeenCalled();
   });
 
   it("rejects unsupported product-image formats before storage is called", async () => {

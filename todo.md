@@ -8,7 +8,7 @@
 - [x] Import all category-wise model numbers and descriptions from the user-provided Web.zip catalogue data.
 - [x] Link the available ZIP product images to their matching model numbers while preserving the ability to replace them later.
 - [x] Provide image upload, image replacement, and price editing controls in the protected GTRON admin panel.
-- [ ] Diagnose and restore the mobile GTRON testing URL that currently returns a 404 page.
+- [x] Diagnose and restore the mobile GTRON testing URL that currently returns a 404 page.
 - [ ] Prepare the GTRON application for publishing and connect the requested custom domain gtronkw.com.
 - [ ] Allow public visitors to open the deployed GTRON catalogue without a Manus login while keeping admin routes protected.
 - [x] Rebuild the public GTRON navigation as a responsive marketplace header with a functional desktop menu, mobile drawer, and fixed mobile navigation.
@@ -35,3 +35,6 @@
 ## Historical rollback note
 - [x] Reapplied the pending refinements after restoring the stable 5f8ba8ad baseline.
 
+## Admin editor improvements
+- [x] Make the product editor dialog fully usable on mobile, with clear image, description, price, and specifications controls.
+- [x] Add an administrator product-creation flow with category, model, image, description, specifications, price, visibility, and display order.

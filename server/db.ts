@@ -236,6 +236,23 @@ export async function updateAdminProduct(
   await db.update(products).set(updates).where(eq(products.id, productId));
 }
 
+export async function createAdminProduct(product: {
+  categoryId: number;
+  modelNumber: string;
+  title: string;
+  description: string;
+  specifications: string | null;
+  price: string | null;
+  isVisible: boolean;
+  displayOrder: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+
+  const result = await db.insert(products).values(product);
+  return Number((result as unknown as [{ insertId: number }])[0].insertId);
+}
+
 export async function updateAdminCategory(
   categoryId: number,
   updates: Partial<{ displayOrder: number; isVisible: boolean }>,

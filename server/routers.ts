@@ -20,6 +20,17 @@ const productUpdateInput = z.object({
   displayOrder: z.number().int().min(0).optional(),
 });
 
+const productCreateInput = z.object({
+  categoryId: z.number().int().positive(),
+  modelNumber: z.string().trim().min(1).max(80).regex(/^[A-Za-z0-9-]+$/, "Use letters, numbers, and hyphens only."),
+  title: z.string().trim().min(1).max(220),
+  description: z.string().trim().min(1).max(12_000),
+  specifications: z.array(z.string().trim().min(1).max(400)).max(24),
+  price: z.string().trim().max(40).nullable(),
+  isVisible: z.boolean(),
+  displayOrder: z.number().int().min(0),
+});
+
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export function isValidGtronAdminCredentials(input: { username: string; password: string }) {
@@ -65,6 +76,14 @@ export const appRouter = router({
       }),
     products: router({
       list: adminProcedure.query(() => db.listAdminProducts()),
+      create: adminProcedure.input(productCreateInput).mutation(async ({ input }) => {
+        const productId = await db.createAdminProduct({
+          ...input,
+          specifications: JSON.stringify(input.specifications),
+          price: input.price?.trim() || null,
+        });
+        return { productId };
+      }),
       update: adminProcedure.input(productUpdateInput).mutation(async ({ input }) => {
         const { productId, price, specifications, ...updates } = input;
         await db.updateAdminProduct(productId, {

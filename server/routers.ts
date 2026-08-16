@@ -1,0 +1,99 @@
+import { COOKIE_NAME } from "@shared/const";
+import { z } from "zod";
+import * as db from "./db";
+import { getSessionCookieOptions } from "./_core/cookies";
+import { systemRouter } from "./_core/systemRouter";
+import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+import { storagePut } from "./storage";
+
+const productUpdateInput = z.object({
+  productId: z.number().int().positive(),
+  categoryId: z.number().int().positive().optional(),
+  modelNumber: z.string().trim().min(1).max(80).regex(/^[A-Za-z0-9-]+$/, "Use letters, numbers, and hyphens only.").optional(),
+  title: z.string().trim().min(1).max(220).optional(),
+  description: z.string().trim().min(1).max(12_000).optional(),
+  price: z.string().trim().max(40).nullable().optional(),
+  isVisible: z.boolean().optional(),
+  displayOrder: z.number().int().min(0).optional(),
+});
+
+const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
+export const appRouter = router({
+    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
+  system: systemRouter,
+  auth: router({
+    me: publicProcedure.query(opts => opts.ctx.user),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      return {
+        success: true,
+      } as const;
+    }),
+  }),
+  catalogue: router({
+    categories: publicProcedure.query(() => db.listPublicCategories()),
+    products: publicProcedure
+      .input(z.object({ categorySlug: z.string().min(1).optional() }).optional())
+      .query(({ input }) => db.listPublicProducts(input?.categorySlug)),
+    product: publicProcedure
+      .input(z.object({ modelNumber: z.string().trim().min(1).max(80) }))
+      .query(({ input }) => db.getPublicProductByModel(input.modelNumber)),
+  }),
+  admin: router({
+    products: router({
+      list: adminProcedure.query(() => db.listAdminProducts()),
+      update: adminProcedure.input(productUpdateInput).mutation(async ({ input }) => {
+        const { productId, price, ...updates } = input;
+        await db.updateAdminProduct(productId, {
+          ...updates,
+          ...(price !== undefined ? { price: price?.trim() || null } : {}),
+        });
+        return { success: true } as const;
+      }),
+      uploadImage: adminProcedure
+        .input(
+          z.object({
+            productId: z.number().int().positive(),
+            fileName: z.string().trim().min(1).max(180),
+            mimeType: z.enum(allowedImageTypes),
+            base64: z.string().min(1).max(8_000_000),
+          }),
+        )
+        .mutation(async ({ input }) => {
+          const normalizedFileName = input.fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
+          const imageBuffer = Buffer.from(input.base64, "base64");
+          if (imageBuffer.length === 0 || imageBuffer.length > 5_000_000) {
+            throw new Error("Upload must be an image smaller than 5 MB.");
+          }
+
+          const { key, url } = await storagePut(
+            `gtron/products/${input.productId}/${Date.now()}-${normalizedFileName}`,
+            imageBuffer,
+            input.mimeType,
+          );
+          await db.updateAdminProduct(input.productId, { imageKey: key, imageUrl: url });
+          return { key, url };
+        }),
+    }),
+    categories: router({
+      list: adminProcedure.query(() => db.listAdminCategories()),
+      update: adminProcedure
+        .input(
+          z.object({
+            categoryId: z.number().int().positive(),
+            displayOrder: z.number().int().min(0).optional(),
+            isVisible: z.boolean().optional(),
+          }),
+        )
+        .mutation(async ({ input }) => {
+          const { categoryId, ...updates } = input;
+          await db.updateAdminCategory(categoryId, updates);
+          return { success: true } as const;
+        }),
+    }),
+  }),
+});
+
+export type AppRouter = typeof appRouter;

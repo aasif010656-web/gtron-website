@@ -1,0 +1,10 @@
+# GTRON Catalogue Build Tasks
+
+- [x] Consolidate extracted product models, categories, and approved descriptions into a catalogue data structure.
+- [x] Add secure admin authentication and persistent product data management.
+- [x] Create admin controls for price text (including currency notation such as KD), product image, category, model number, and description.
+- [x] Update the public catalogue to filter products by category and display managed product information.
+- [x] Verify product edits are reflected on the public site and provide usage guidance.
+- [x] Import all category-wise model numbers and descriptions from the user-provided Web.zip catalogue data.
+- [x] Link the available ZIP product images to their matching model numbers while preserving the ability to replace them later.
+- [x] Provide image upload, image replacement, and price editing controls in the protected GTRON admin panel.

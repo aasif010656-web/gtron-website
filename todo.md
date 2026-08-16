@@ -42,3 +42,7 @@
 ## Installable web app
 - [x] Prepare transparent GTRON home-screen icon assets from the supplied logo.
 - [x] Add a web-app manifest and iOS/Android metadata so the catalogue can be added to a phone home screen.
+
+## GitHub source synchronization
+- [ ] Connect the current GTRON website source to aasif010656-web/gtron-website without losing the deployed project history.
+- [ ] Verify the GitHub repository can be cloned and edited from external development platforms while retaining the built-in admin management flow.

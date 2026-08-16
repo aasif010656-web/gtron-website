@@ -10,3 +10,6 @@
 - [x] Provide image upload, image replacement, and price editing controls in the protected GTRON admin panel.
 - [ ] Diagnose and restore the mobile GTRON testing URL that currently returns a 404 page.
 - [ ] Prepare the GTRON application for publishing and connect the requested custom domain gtronkw.com.
+- [x] Display the imported product descriptions clearly in the public catalogue and product detail view.
+- [x] Add the supplied India, Sri Lanka, Nepal, Bangladesh, Oman, Qatar, and Japan service contact locations to the website.
+- [x] Improve product discovery with searchable catalogue controls, richer product details, and direct service-contact actions.

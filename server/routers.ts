@@ -5,6 +5,8 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { storagePut } from "./storage";
+import { sdk } from "./_core/sdk";
+import { ENV } from "./_core/env";
 
 const productUpdateInput = z.object({
   productId: z.number().int().positive(),
@@ -19,6 +21,12 @@ const productUpdateInput = z.object({
 });
 
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
+export function isValidGtronAdminCredentials(input: { username: string; password: string }) {
+  const expectedUsername = process.env.GTRON_ADMIN_USERNAME?.trim();
+  const expectedPassword = process.env.GTRON_ADMIN_PASSWORD;
+  return Boolean(expectedUsername && expectedPassword && input.username === expectedUsername && input.password === expectedPassword);
+}
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -43,6 +51,18 @@ export const appRouter = router({
       .query(({ input }) => db.getPublicProductByModel(input.modelNumber)),
   }),
   admin: router({
+    credentialLogin: publicProcedure
+      .input(z.object({ username: z.string().trim().min(1).max(80), password: z.string().min(1).max(200) }))
+      .mutation(async ({ input, ctx }) => {
+        if (!isValidGtronAdminCredentials(input)) {
+          throw new Error("Invalid administrator credentials.");
+        }
+        const openId = "gtron-admin-local";
+        await db.upsertUser({ openId, name: "GTRON Administrator", loginMethod: "credentials", role: "admin", lastSignedIn: new Date() });
+        const token = await sdk.signSession({ openId, appId: ENV.appId, name: "GTRON Administrator" });
+        ctx.res.cookie(COOKIE_NAME, token, getSessionCookieOptions(ctx.req));
+        return { success: true } as const;
+      }),
     products: router({
       list: adminProcedure.query(() => db.listAdminProducts()),
       update: adminProcedure.input(productUpdateInput).mutation(async ({ input }) => {

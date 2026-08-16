@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { trpc } from "@/lib/trpc";
@@ -110,6 +111,7 @@ function CategoryOptions({
 }
 
 export default function Home() {
+  const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeProduct, setActiveProduct] = useState<CatalogueProduct | null>(null);
@@ -141,8 +143,9 @@ export default function Home() {
           </div>
           <nav className="market-desktop-nav" aria-label="Primary navigation">
             <button type="button" onClick={() => scrollToSection("catalogue")}>Catalogue</button>
+            <button type="button" onClick={() => scrollToSection("about")}>About</button>
             <button type="button" onClick={() => scrollToSection("support")}>Service</button>
-            <a href="/admin">Admin</a>
+            <button type="button" onClick={() => setLocation("/admin-login")}>Admin</button>
           </nav>
           <button className="market-icon-button market-search-mobile" type="button" aria-label="Focus product search" onClick={() => scrollToSection("catalogue")}><Search size={22} /></button>
         </div>
@@ -178,6 +181,11 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="market-about" id="about" aria-labelledby="about-heading">
+        <div><p className="market-kicker"><span />ABOUT GTRON</p><h2 id="about-heading">DESIGNED FOR<br /><em>EVERYDAY HOME LIFE.</em></h2></div>
+        <div className="market-about-copy"><p>GTRON brings practical home appliances together with clear product information, category-led discovery, and a regional support network for customers across multiple markets.</p><button type="button" onClick={() => scrollToSection("catalogue")}>EXPLORE PRODUCTS <ArrowRight size={17} /></button></div>
+      </section>
+
       <section className="market-catalogue" id="catalogue">
         <aside className="market-filter-panel" aria-label="Catalogue category filters">
           <div className="market-filter-heading"><span><SlidersHorizontal size={17} /> FILTER PRODUCTS</span><button type="button" onClick={() => selectCategory(undefined)}>RESET</button></div>
@@ -204,7 +212,7 @@ export default function Home() {
       <section className="market-support" id="support">
         <div className="market-support-intro"><div><p className="market-kicker">GTRON SERVICE NETWORK</p><h2>SUPPORT THAT<br /><em>STAYS CLOSE.</em></h2></div><p>Use the regional contact details below for product enquiries, after-sales service, and warranty coordination.</p></div>
         <div className="market-support-grid">{serviceLocations.map(location => <article key={location.region} className="market-support-card"><div><MapPin size={18} /><span>{location.region}</span></div><h3>{location.label}</h3><p>{location.address}</p>{location.phone ? <a href={`tel:${location.phone.replace(/[^+\d]/g, "")}`}><Phone size={15} /> {location.phone}</a> : null}</article>)}</div>
-        <div className="market-japan-contact"><img src={assets.mark} alt="" /><div><span>MANUFACTURING CONTACT · JAPAN</span><strong>Kadoma, 門真 · Osaka, Kadoma-shi 571-0050 · Japan</strong></div><a href="tel:+81229704268">+81 22 970 4268 <ArrowRight size={16} /></a></div>
+        <div className="market-japan-contact"><img src={assets.mark} alt="" /><div><span>MANUFACTURING CONTACT · JAPAN</span><a className="market-japan-map-link" href="https://www.google.com/maps/search/?api=1&query=Kadoma%2C+Osaka%2C+571-0050%2C+Japan" target="_blank" rel="noreferrer" aria-label="Open the GTRON manufacturing location in Kadoma, Osaka on Google Maps"><MapPin size={15} /><strong>Kadoma, 門真 · Osaka, Kadoma-shi 571-0050 · Japan</strong></a></div><a href="tel:+81229704268">+81 22 970 4268 <ArrowRight size={16} /></a></div>
       </section>
 
       <footer className="market-footer"><img src={assets.logo} alt="GTRON" /><p>Essential technologies for your home.</p><span>© 2026 GTRON INC.</span></footer>
@@ -220,7 +228,7 @@ export default function Home() {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent side="left" className="market-sheet">
           <SheetHeader><SheetTitle>GTRON MARKET</SheetTitle><SheetDescription>Browse products and support by category.</SheetDescription></SheetHeader>
-          <div className="market-sheet-links"><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("home"); }}>HOME <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("catalogue"); }}>CATALOGUE <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("support"); }}>SERVICE NETWORK <ChevronRight size={17} /></button><a href="/admin">ADMIN MANAGEMENT <ChevronRight size={17} /></a></div>
+          <div className="market-sheet-links"><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("home"); }}>HOME <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("catalogue"); }}>CATALOGUE <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("about"); }}>ABOUT GTRON <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); scrollToSection("support"); }}>SERVICE NETWORK <ChevronRight size={17} /></button><button type="button" onClick={() => { setMenuOpen(false); setLocation("/admin-login"); }}>ADMIN LOGIN <ChevronRight size={17} /></button></div>
           <div className="market-sheet-categories"><p>SHOP BY CATEGORY</p><CategoryOptions categories={categories} selectedCategory={selectedCategory} onSelect={selectCategory} /></div>
         </SheetContent>
       </Sheet>
@@ -244,7 +252,10 @@ export default function Home() {
         @media (max-width:1060px){.market-products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.market-header-inner{grid-template-columns:auto auto minmax(160px,1fr) auto;gap:13px}.market-desktop-nav{gap:13px}.market-desktop-nav a{display:none}.market-hero-card{display:none}.market-catalogue{grid-template-columns:210px minmax(0,1fr);gap:24px}.market-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media (max-width:760px){.market-shell{padding-bottom:73px}.market-header-inner{height:62px;padding:0 13px;grid-template-columns:auto 1fr auto;gap:9px}.market-brand{justify-self:center}.market-brand img{width:71px;height:31px}.market-brand span{font-size:8px;padding:5px 6px}.market-header-search,.market-desktop-nav{display:none}.market-search-mobile{display:grid}.market-hero{min-height:560px}.market-hero-image{background-position:63% center}.market-hero-overlay{background:linear-gradient(90deg,rgba(9,11,13,.93),rgba(9,11,13,.7) 75%,rgba(9,11,13,.25))}.market-hero-content{padding:69px 24px 60px}.market-hero h1{font-size:61px;letter-spacing:-1px}.market-hero-lead{font-size:14px;max-width:330px}.market-hero-actions{align-items:start;flex-direction:column;gap:16px}.market-primary-button{font-size:10px;padding:14px}.market-reassurance{justify-content:flex-start;font-size:8px;gap:14px}.market-category-strip{padding:44px 17px 20px}.market-section-heading{align-items:start;margin-bottom:18px}.market-section-heading h2{font-size:37px}.market-section-heading.compact>button{font-size:9px;white-space:nowrap}.market-catalogue{display:block;padding:26px 13px 50px}.market-filter-panel{display:none}.market-catalogue-heading{padding:0 4px;margin-bottom:17px}.market-catalogue-heading h2{font-size:39px}.market-result-summary{font-size:8px;padding:8px}.market-result-summary span{font-size:14px}.market-mobile-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}.market-mobile-tools label{display:flex;align-items:center;gap:8px;border:1px solid var(--market-line);background:#fff;padding:0 10px;height:40px}.market-mobile-tools button{display:flex;align-items:center;gap:6px;background:var(--market-ink);color:#fff;border:0;padding:0 11px;font-size:9px;letter-spacing:.7px;font-weight:800}.market-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.market-product-image{height:159px}.market-product-copy{padding:10px;min-height:151px}.market-product-copy h3{font-size:12px}.market-description{font-size:10px;margin:6px 0 9px}.market-product-footer strong{font-size:15px}.market-view-product{display:none}.market-support{padding:52px 17px}.market-support-intro{display:block;margin-bottom:23px}.market-support h2{font-size:49px}.market-support-intro>p{font-size:13px;margin-top:18px}.market-support-grid{grid-template-columns:1fr}.market-support-card{min-height:148px;padding:18px}.market-japan-contact{grid-template-columns:auto 1fr;padding:15px}.market-japan-contact a{grid-column:1/-1;padding-top:6px}.market-japan-contact strong{font-size:12px;line-height:1.4}.market-footer{padding:23px 17px;display:grid;grid-template-columns:auto 1fr;gap:8px}.market-footer span{grid-column:1/-1;font-size:9px}.market-mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;height:69px;background:rgba(255,255,255,.97);backdrop-filter:blur(13px);border-top:1px solid var(--market-line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px env(safe-area-inset-bottom)}.market-mobile-nav button{border:0;background:transparent;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;color:#56534f;font-size:8px;font-weight:800;cursor:pointer}.market-mobile-nav button:nth-child(2){color:var(--market-red)}.market-mobile-nav span{line-height:1}.market-detail-layout{grid-template-columns:1fr;gap:16px}.market-detail-image{min-height:235px}.market-product-dialog{width:calc(100vw - 24px)!important;max-height:88vh;overflow:auto;padding:24px 17px!important}.market-product-dialog [data-slot=dialog-title]{font-size:31px}.market-detail-copy>p{font-size:14px}.market-filter-sheet .market-category-options{max-height:280px;overflow:auto}.market-sheet{width:88%!important}.market-status,.market-empty{min-height:240px}}
         @media (max-width:380px){.market-hero h1{font-size:53px}.market-products-grid{gap:7px}.market-product-image{height:145px}.market-category-chip{padding:9px 11px;font-size:10px}.market-section-heading h2{font-size:33px}}
-      `}</style>
+        .market-brand img{width:142px;height:52px;object-fit:contain}.market-hero-image{animation:market-hero-drift 16s ease-in-out infinite alternate;transform-origin:center}.market-about{max-width:1304px;margin:auto;padding:72px max(17px,calc((100vw - 1304px)/2));display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end;border-bottom:1px solid var(--market-line)}.market-about h2{font-family:"Barlow Condensed",sans-serif;font-size:clamp(42px,5vw,74px);line-height:.88;letter-spacing:-1.8px;margin:0}.market-about h2 em{font-style:normal;color:var(--market-red)}.market-about-copy{max-width:390px}.market-about-copy p{font-size:15px;line-height:1.65;color:#65615b;margin:0 0 22px}.market-about-copy button{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--market-ink);color:#fff;padding:13px 15px;font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer}.market-japan-contact .market-japan-map-link{width:max-content;max-width:100%;white-space:normal;border-bottom:1px solid transparent;transition:border-color .18s var(--ease-out),color .18s var(--ease-out)}.market-japan-contact .market-japan-map-link:hover,.market-japan-contact .market-japan-map-link:focus-visible{color:var(--market-red);border-bottom-color:currentColor}.market-japan-map-link svg{flex:0 0 auto;color:var(--market-red)}@keyframes market-hero-drift{0%{transform:scale(1);background-position:50% 50%}100%{transform:scale(1.06);background-position:54% 46%}}@media (prefers-reduced-motion:reduce){.market-hero-image{animation:none}}@media (max-width:760px){.market-brand img{width:112px;height:44px}.market-about{grid-template-columns:1fr;gap:25px;padding-top:54px;padding-bottom:54px}.market-japan-contact{grid-template-columns:auto 1fr}.market-japan-contact>a:last-child{grid-column:2}.market-japan-contact .market-japan-map-link{font-size:11px}}
+      `}
+      </style>
+
     </main>
   );
 }

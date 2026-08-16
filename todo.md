@@ -20,3 +20,18 @@
 - [x] Extract and store structured product specifications from the available catalogue descriptions.
 - [x] Display structured specifications in each public GTRON product detail view.
 - [x] Extend catalogue search to interpret natural-language queries across model numbers, descriptions, specifications, and categories.
+
+- [x] Link the Japan manufacturing address to an accessible Google Maps destination.
+- [x] Apply verified packaging specifications to the matching GT-1043HDB blender and GT-2306IRC infrared cooker records.
+- [x] Enlarge the GTRON brand identity and add reduced-motion-safe hero background animation.
+- [x] Add About and Admin Login actions to the hamburger navigation.
+- [x] Restore server-validated credentials-based admin login with managed runtime secrets and a signed session cookie.
+- [x] Add Vitest coverage for valid credentials, rejected credentials, and session-token verification.
+
+## Outstanding user actions
+- [ ] Set site visibility to Public in Management UI → Settings → General → Visibility.
+- [ ] Connect or purchase gtronkw.com in Management UI → Settings → Domains.
+
+## Historical rollback note
+- [x] Reapplied the pending refinements after restoring the stable 5f8ba8ad baseline.
+

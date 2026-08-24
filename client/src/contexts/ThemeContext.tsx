@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { resolveInitialTheme } from "@/lib/themePersistence";
 
 type Theme = "light" | "dark";
 
@@ -9,7 +10,6 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
 interface ThemeProviderProps {
   children: React.ReactNode;
   defaultTheme?: Theme;
@@ -23,8 +23,8 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
+      const androidLaunch = new URLSearchParams(window.location.search).get("app") === "android";
+      return resolveInitialTheme(localStorage, defaultTheme, androidLaunch);
     }
     return defaultTheme;
   });

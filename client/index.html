@@ -3,22 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>GTRON — Website Preview</title>
+    <title>GTRON — Home Technology Catalogue</title>
+    <meta name="description" content="Browse GTRON home appliances by category, model number, specifications, and regional service support." />
+    <meta name="keywords" content="GTRON, home appliances, Japan quality, blender, cooker, washing machine, product catalogue" />
     <meta name="application-name" content="GTRON Catalogue" />
-    <meta name="theme-color" content="#131518" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GTRON — Home Technology Catalogue" />
+    <meta property="og:description" content="Explore GTRON appliances and regional service support." />
+    <meta property="og:image" content="/manus-storage/gtron-logo_32f11a1d.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GTRON — Home Technology Catalogue" />
+    <meta name="twitter:description" content="Explore GTRON appliances and regional service support." />
+    <meta name="theme-color" content="#f7f5f0" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="GTRON" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/manus-storage/gtron-icon-192_ea086d4d.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/manus-storage/gtron-icon-180_64094cfb.png" />
+    <meta name="apple-touch-icon" sizes="180x180" href="/manus-storage/gtron-icon-180_64094cfb.png" />
+    <script>
+      try {
+        const androidLaunch = new URLSearchParams(window.location.search).get("app") === "android";
+        const androidMigrationKey = "gtron-android-theme-migration-v1";
+        const needsAndroidReset = androidLaunch && localStorage.getItem(androidMigrationKey) !== "1";
+        if (needsAndroidReset || localStorage.getItem("gtron-theme-migration-v5") !== "1") {
+          localStorage.removeItem("theme");
+          localStorage.setItem("gtron-theme-migration-v5", "1");
+          if (needsAndroidReset) localStorage.setItem(androidMigrationKey, "1");
+        }
+      } catch {
+        // Storage may be unavailable in restricted WebView modes.
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:grid;place-items:center;background:#f7f5f0;color:#16181a;font-family:Arial,sans-serif;letter-spacing:.18em;font-size:12px;font-weight:700">G TRON <span style="display:block;position:absolute;margin-top:58px;color:#e3343b;font-size:10px;letter-spacing:.12em">LOADING CATALOGUE</span></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
     <script defer src="%VITE_ANALYTICS_ENDPOINT%/umami" data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
   </body>

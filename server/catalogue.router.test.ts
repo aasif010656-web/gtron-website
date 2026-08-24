@@ -58,6 +58,17 @@ describe("catalogue router", () => {
     expect(catalogueDb.listPublicProducts).toHaveBeenCalledWith("blenders-and-juicers");
   });
 
+  it("exports the admin catalogue and rejects non-admin access", async () => {
+    const backup = [{ id: 6, modelNumber: "GT-1000JBR", title: "GTRON Juicer Blender" }];
+    catalogueDb.listAdminProducts.mockResolvedValue(backup);
+    const adminCaller = appRouter.createCaller(createContext("admin"));
+    await expect(adminCaller.admin.products.exportCatalogue()).resolves.toMatchObject({ products: backup });
+    expect(catalogueDb.listAdminProducts).toHaveBeenCalledTimes(1);
+
+    const userCaller = appRouter.createCaller(createContext("user"));
+    await expect(userCaller.admin.products.exportCatalogue()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
   it("rejects product edits from non-admin users", async () => {
     const caller = appRouter.createCaller(createContext("user"));
 

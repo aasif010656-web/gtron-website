@@ -76,6 +76,11 @@ export const appRouter = router({
       }),
     products: router({
       list: adminProcedure.query(() => db.listAdminProducts()),
+      exportCatalogue: adminProcedure.query(async () => ({
+        exportedAt: new Date().toISOString(),
+        categories: await db.listAdminCategories(),
+        products: await db.listAdminProducts(),
+      })),
       create: adminProcedure.input(productCreateInput).mutation(async ({ input }) => {
         const productId = await db.createAdminProduct({
           ...input,

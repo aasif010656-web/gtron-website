@@ -10,10 +10,16 @@ import "./index.css";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(error => {
-      console.warn("GTRON web-app installation support could not be registered.", error);
-    });
-  });
+    const register = () => {
+      navigator.serviceWorker.register("/sw.js").then(registration => {
+        void registration.update();
+      }).catch(error => {
+        console.warn("GTRON web-app installation support could not be registered.", error);
+      });
+    };
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(register, { timeout: 2500 });
+    else globalThis.setTimeout(register, 1200);
+  }, { once: true });
 }
 
 const queryClient = new QueryClient();

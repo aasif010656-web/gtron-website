@@ -10,7 +10,10 @@
     "check": "tsc --noEmit",
     "format": "prettier --write .",
     "test": "vitest run",
-    "db:push": "drizzle-kit generate && drizzle-kit migrate"
+    "db:push": "drizzle-kit generate && drizzle-kit migrate",
+    "export:catalogue": "node scripts/export-catalogue.mjs transfer/catalogue-backup.json",
+    "verify:public-catalogue": "tsx scripts/verify-public-catalogue-sync.mjs",
+    "verify:public-image": "tsx scripts/verify-public-image-sync.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",

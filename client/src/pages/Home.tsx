@@ -29,9 +29,12 @@ import { buildProductShareUrl, buildWhatsAppEnquiryUrl, getCatalogueLabels } fro
 import { clearProductModelUrl, getBulbAriaLabel, HERO_BULB_GLOW_DURATION_MS, HERO_BULB_HINT, HERO_TV_BLINK_DURATION_MS, HERO_TV_HINT } from "@/lib/heroInteractions";
 
 const assets = {
-  hero: "/manus-storage/gtron-hero-preview_ba7e1fbc.jpg",
-  mark: "/gtron-icon-512.png",
-  logo: "/gtron-logo-transparent.png",
+  // Use the verified CDN copies because the published site currently falls back to
+  // index.html for root image paths, and the legacy hero object is PNG bytes served
+  // with a .jpg name. Keeping these URLs centralized preserves the existing branding.
+  hero: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663882401738/CpoeVcGLtklzgIsb.jpg",
+  mark: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663882401738/edAVWLFIyRTYPTVr.png",
+  logo: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663882401738/VsbsvaLkcljwJuma.png",
 };
 
 type CatalogueProduct = {

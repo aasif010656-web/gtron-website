@@ -12,8 +12,8 @@ describe("GTRON installable web-app configuration", () => {
     expect(manifest.short_name).toBe("GTRON");
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ sizes: "192x192", src: "/manus-storage/gtron-icon-192_ea086d4d.png" }),
-        expect.objectContaining({ sizes: "512x512", src: "/manus-storage/gtron-icon-512_5a6a54f5.png" }),
+        expect.objectContaining({ sizes: "192x192", src: "/gtron-icon-192.png" }),
+        expect.objectContaining({ sizes: "512x512", src: "/gtron-icon-512.png" }),
       ]),
     );
   });

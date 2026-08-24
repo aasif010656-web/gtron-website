@@ -1,4 +1,4 @@
-const CACHE_NAME = "gtron-pwa-shell-v5";
+const CACHE_NAME = "gtron-pwa-shell-v6";
 const SHELL = ["/", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml"];
 
 self.addEventListener("install", event => {

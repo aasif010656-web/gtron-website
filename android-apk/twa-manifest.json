@@ -13,7 +13,7 @@
   "backgroundColor": "#f7f5f0",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://gtronprev-mhr7njgl.manus.space/manus-storage/gtron-icon-512_5a6a54f5.png",
+  "iconUrl": "https://gtronprev-mhr7njgl.manus.space/gtron-icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "/home/ubuntu/gtron-preview/android-apk/android.keystore",

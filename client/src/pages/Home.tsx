@@ -30,8 +30,8 @@ import { clearProductModelUrl, getBulbAriaLabel, HERO_BULB_GLOW_DURATION_MS, HER
 
 const assets = {
   hero: "/manus-storage/gtron-hero-preview_ba7e1fbc.jpg",
-  mark: "/manus-storage/gtron-mark_190a3e18.png",
-  logo: "/manus-storage/gtron-transparent-logo_11da8515.png",
+  mark: "/gtron-icon-512.png",
+  logo: "/gtron-logo-transparent.png",
 };
 
 type CatalogueProduct = {
